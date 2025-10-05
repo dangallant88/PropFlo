@@ -381,6 +381,15 @@ async def get_dashboard_stats():
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+# Add root endpoint for health check
+@app.get("/")
+async def root():
+    return {"message": "Real Estate Lead Qualifier API", "status": "running"}
+
+@api_router.get("/")
+async def api_root():
+    return {"message": "Real Estate Lead Qualifier API", "status": "running", "version": "1.0"}
+
 # Include the router in the main app
 app.include_router(api_router)
 
