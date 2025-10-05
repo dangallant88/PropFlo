@@ -80,7 +80,8 @@ def calculate_lead_score(lead_data: dict) -> tuple[int, str]:
     score = 0
     
     # Budget scoring (30% weight)
-    budget = lead_data.get('budget', '').lower()
+    budget = lead_data.get('budget') or ''
+    budget = budget.lower() if budget else ''
     if 'million' in budget or '1000000' in budget or '500k' in budget:
         score += 3
     elif 'approved' in budget or '300k' in budget or '400k' in budget:
@@ -89,7 +90,8 @@ def calculate_lead_score(lead_data: dict) -> tuple[int, str]:
         score += 1.5
     
     # Timeline scoring (25% weight)
-    timeline = lead_data.get('timeline', '').lower()
+    timeline = lead_data.get('timeline') or ''
+    timeline = timeline.lower() if timeline else ''
     if 'immediately' in timeline or 'asap' in timeline or '1 month' in timeline:
         score += 2.5
     elif '3 month' in timeline or '6 month' in timeline:
@@ -104,7 +106,8 @@ def calculate_lead_score(lead_data: dict) -> tuple[int, str]:
         score += 0.5
     
     # Motivation scoring (20% weight)
-    motivation = lead_data.get('motivation', '').lower()
+    motivation = lead_data.get('motivation') or ''
+    motivation = motivation.lower() if motivation else ''
     if 'relocating' in motivation or 'job' in motivation or 'family' in motivation:
         score += 2
     elif 'investment' in motivation or 'upgrade' in motivation:
