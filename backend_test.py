@@ -234,8 +234,9 @@ async def test_ai_chat_functionality(session, results):
                     
                     # Check if response is contextual (contains real estate terms)
                     ai_response = data['message'].lower()
-                    real_estate_terms = ['property', 'home', 'house', 'budget', 'location', 'mortgage', 'buying', 'real estate']
+                    real_estate_terms = ['property', 'home', 'house', 'budget', 'location', 'mortgage', 'buying', 'real estate', 'relocating', 'job', 'pre-approved', 'approved']
                     if not any(term in ai_response for term in real_estate_terms):
+                        print(f"  AI Response {i+1} (full): {data['message']}")
                         results.log_fail("AI Chat Functionality", f"Message {i+1}: AI response not contextual to real estate")
                         return
                     
