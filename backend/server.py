@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,11 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 import uuid
-from datetime import datetime
-
+from datetime import datetime, timezone
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+import json
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,32 +26,357 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# AI Configuration
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 
-# Define Models
-class StatusCheck(BaseModel):
+# Lead Models
+class Lead(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    name: str
+    email: str
+    phone: str
+    property_type: str  # "buying" or "selling"
+    location: Optional[str] = None
+    budget: Optional[str] = None
+    timeline: Optional[str] = None
+    motivation: Optional[str] = None
+    pre_approved: Optional[bool] = None
+    score: Optional[int] = None
+    classification: Optional[str] = None  # "hot", "warm", "cold"
+    conversation_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    status: str = Field(default="new")  # "new", "qualifying", "qualified"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class LeadCreate(BaseModel):
+    name: str
+    email: str
+    phone: str
+    property_type: str
+    location: Optional[str] = None
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class ChatMessage(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    lead_id: str
+    conversation_id: str
+    sender: str  # "user" or "ai"
+    message: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+class ChatRequest(BaseModel):
+    lead_id: str
+    message: str
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+class QualificationUpdate(BaseModel):
+    budget: Optional[str] = None
+    timeline: Optional[str] = None
+    motivation: Optional[str] = None
+    pre_approved: Optional[bool] = None
+    location: Optional[str] = None
+
+# Helper Functions
+def calculate_lead_score(lead_data: dict) -> tuple[int, str]:
+    """Calculate lead score from 1-10 and classification"""
+    score = 0
+    
+    # Budget scoring (30% weight)
+    budget = lead_data.get('budget', '').lower()
+    if 'million' in budget or '1000000' in budget or '500k' in budget:
+        score += 3
+    elif 'approved' in budget or '300k' in budget or '400k' in budget:
+        score += 2.5
+    elif budget and 'no' not in budget and 'unknown' not in budget:
+        score += 1.5
+    
+    # Timeline scoring (25% weight)
+    timeline = lead_data.get('timeline', '').lower()
+    if 'immediately' in timeline or 'asap' in timeline or '1 month' in timeline:
+        score += 2.5
+    elif '3 month' in timeline or '6 month' in timeline:
+        score += 2
+    elif timeline and 'no rush' not in timeline:
+        score += 1
+    
+    # Pre-approval scoring (25% weight)
+    if lead_data.get('pre_approved') == True:
+        score += 2.5
+    elif lead_data.get('pre_approved') == False:
+        score += 0.5
+    
+    # Motivation scoring (20% weight)
+    motivation = lead_data.get('motivation', '').lower()
+    if 'relocating' in motivation or 'job' in motivation or 'family' in motivation:
+        score += 2
+    elif 'investment' in motivation or 'upgrade' in motivation:
+        score += 1.5
+    elif motivation:
+        score += 1
+    
+    # Normalize to 1-10 scale
+    final_score = min(10, max(1, round(score)))
+    
+    # Classification
+    if final_score >= 8:
+        classification = "hot"
+    elif final_score >= 5:
+        classification = "warm"
+    else:
+        classification = "cold"
+    
+    return final_score, classification
+
+async def get_ai_system_prompt(property_type: str) -> str:
+    """Get AI system prompt for real estate qualification"""
+    base_prompt = f"""
+You are Sarah, a professional real estate assistant specializing in lead qualification for {property_type} properties.
+
+Your goal is to gather key information to qualify leads:
+1. Budget/price range and pre-approval status
+2. Timeline for {property_type}
+3. Specific location preferences
+4. Motivation for {property_type}
+
+Be conversational, empathetic, and professional. Ask one question at a time and build rapport.
+Keep responses concise (1-2 sentences max). Always sound human and helpful.
+
+Once you have gathered the key information, politely indicate the conversation can conclude by saying "Thank you for sharing all this information with me."
+"""
+    return base_prompt
+
+async def extract_qualification_data(conversation_history: List[dict]) -> QualificationUpdate:
+    """Extract qualification data from conversation using AI"""
+    try:
+        # Create a new chat instance for data extraction
+        extraction_chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"extraction_{uuid.uuid4()}",
+            system_message="""You are a data extraction AI. Extract real estate qualification information from conversations.
+            
+Return ONLY a JSON object with these fields (use null for unknown values):
+            {
+                "budget": "string describing budget/price range",
+                "timeline": "string describing timeline",
+                "motivation": "string describing motivation",
+                "pre_approved": boolean or null,
+                "location": "string describing location preferences"
+            }
+            
+Do not include any explanations, just the JSON."""
+        ).with_model("openai", "gpt-4o")
+        
+        # Format conversation for extraction
+        conversation_text = "\n".join([
+            f"{msg['sender']}: {msg['message']}" for msg in conversation_history
+        ])
+        
+        extraction_message = UserMessage(text=f"Extract qualification data from this conversation:\n{conversation_text}")
+        response = await extraction_chat.send_message(extraction_message)
+        
+        # Parse JSON response
+        try:
+            extracted_data = json.loads(response.strip())
+            return QualificationUpdate(**extracted_data)
+        except json.JSONDecodeError:
+            return QualificationUpdate()
+            
+    except Exception as e:
+        logging.error(f"Data extraction error: {e}")
+        return QualificationUpdate()
+
+# API Routes
+@api_router.post("/leads", response_model=Lead)
+async def create_lead(lead_data: LeadCreate):
+    """Create a new lead"""
+    try:
+        lead = Lead(**lead_data.dict())
+        lead_dict = lead.dict()
+        
+        # Convert datetime objects to ISO strings for MongoDB
+        lead_dict['created_at'] = lead_dict['created_at'].isoformat()
+        lead_dict['updated_at'] = lead_dict['updated_at'].isoformat()
+        
+        await db.leads.insert_one(lead_dict)
+        return lead
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.get("/leads", response_model=List[Lead])
+async def get_leads():
+    """Get all leads"""
+    try:
+        leads = await db.leads.find().sort("created_at", -1).to_list(1000)
+        
+        # Convert ISO strings back to datetime objects
+        for lead in leads:
+            if isinstance(lead.get('created_at'), str):
+                lead['created_at'] = datetime.fromisoformat(lead['created_at'])
+            if isinstance(lead.get('updated_at'), str):
+                lead['updated_at'] = datetime.fromisoformat(lead['updated_at'])
+        
+        return [Lead(**lead) for lead in leads]
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.get("/leads/{lead_id}", response_model=Lead)
+async def get_lead(lead_id: str):
+    """Get a specific lead"""
+    try:
+        lead = await db.leads.find_one({"id": lead_id})
+        if not lead:
+            raise HTTPException(status_code=404, detail="Lead not found")
+        
+        # Convert ISO strings back to datetime objects
+        if isinstance(lead.get('created_at'), str):
+            lead['created_at'] = datetime.fromisoformat(lead['created_at'])
+        if isinstance(lead.get('updated_at'), str):
+            lead['updated_at'] = datetime.fromisoformat(lead['updated_at'])
+            
+        return Lead(**lead)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.post("/chat")
+async def chat_with_lead(chat_request: ChatRequest):
+    """Handle chat conversation with lead"""
+    try:
+        # Get lead
+        lead = await db.leads.find_one({"id": chat_request.lead_id})
+        if not lead:
+            raise HTTPException(status_code=404, detail="Lead not found")
+        
+        # Save user message
+        user_message = ChatMessage(
+            lead_id=chat_request.lead_id,
+            conversation_id=lead['conversation_id'],
+            sender="user",
+            message=chat_request.message
+        )
+        
+        user_msg_dict = user_message.dict()
+        user_msg_dict['timestamp'] = user_msg_dict['timestamp'].isoformat()
+        await db.messages.insert_one(user_msg_dict)
+        
+        # Get conversation history
+        messages = await db.messages.find({
+            "conversation_id": lead['conversation_id']
+        }).sort("timestamp", 1).to_list(1000)
+        
+        # Create AI chat instance
+        system_prompt = await get_ai_system_prompt(lead['property_type'])
+        ai_chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=lead['conversation_id'],
+            system_message=system_prompt
+        ).with_model("openai", "gpt-4o")
+        
+        # Send user message to AI
+        ai_message = UserMessage(text=chat_request.message)
+        ai_response = await ai_chat.send_message(ai_message)
+        
+        # Save AI response
+        ai_message_obj = ChatMessage(
+            lead_id=chat_request.lead_id,
+            conversation_id=lead['conversation_id'],
+            sender="ai",
+            message=ai_response
+        )
+        
+        ai_msg_dict = ai_message_obj.dict()
+        ai_msg_dict['timestamp'] = ai_msg_dict['timestamp'].isoformat()
+        await db.messages.insert_one(ai_msg_dict)
+        
+        # Extract qualification data and update lead
+        conversation_history = [{
+            'sender': msg['sender'],
+            'message': msg['message']
+        } for msg in messages]
+        conversation_history.append({'sender': 'user', 'message': chat_request.message})
+        conversation_history.append({'sender': 'ai', 'message': ai_response})
+        
+        qualification_data = await extract_qualification_data(conversation_history)
+        
+        # Update lead with new qualification data
+        update_data = qualification_data.dict(exclude_unset=True)
+        if update_data:
+            # Calculate new score
+            current_lead_data = dict(lead)
+            current_lead_data.update(update_data)
+            score, classification = calculate_lead_score(current_lead_data)
+            
+            update_data.update({
+                'score': score,
+                'classification': classification,
+                'status': 'qualifying',
+                'updated_at': datetime.now(timezone.utc).isoformat()
+            })
+            
+            await db.leads.update_one(
+                {"id": chat_request.lead_id},
+                {"$set": update_data}
+            )
+        
+        return {
+            "message": ai_response,
+            "lead_updated": bool(update_data)
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Chat error: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.get("/chat/{lead_id}/messages", response_model=List[ChatMessage])
+async def get_conversation_history(lead_id: str):
+    """Get conversation history for a lead"""
+    try:
+        lead = await db.leads.find_one({"id": lead_id})
+        if not lead:
+            raise HTTPException(status_code=404, detail="Lead not found")
+        
+        messages = await db.messages.find({
+            "conversation_id": lead['conversation_id']
+        }).sort("timestamp", 1).to_list(1000)
+        
+        # Convert ISO strings back to datetime objects
+        for message in messages:
+            if isinstance(message.get('timestamp'), str):
+                message['timestamp'] = datetime.fromisoformat(message['timestamp'])
+        
+        return [ChatMessage(**message) for message in messages]
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.get("/dashboard/stats")
+async def get_dashboard_stats():
+    """Get dashboard statistics"""
+    try:
+        total_leads = await db.leads.count_documents({})
+        
+        hot_leads = await db.leads.count_documents({"classification": "hot"})
+        warm_leads = await db.leads.count_documents({"classification": "warm"})
+        cold_leads = await db.leads.count_documents({"classification": "cold"})
+        
+        avg_score_pipeline = [
+            {"$match": {"score": {"$exists": True, "$ne": None}}},
+            {"$group": {"_id": None, "avg_score": {"$avg": "$score"}}}
+        ]
+        avg_score_result = await db.leads.aggregate(avg_score_pipeline).to_list(1)
+        avg_score = round(avg_score_result[0]['avg_score'], 1) if avg_score_result else 0
+        
+        return {
+            "total_leads": total_leads,
+            "hot_leads": hot_leads,
+            "warm_leads": warm_leads,
+            "cold_leads": cold_leads,
+            "average_score": avg_score
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 # Include the router in the main app
 app.include_router(api_router)
