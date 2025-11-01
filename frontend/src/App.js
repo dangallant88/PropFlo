@@ -270,36 +270,34 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
       {/* Header */}
       <nav className="bg-slate-900/80 backdrop-blur-sm border-b border-purple-500/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">PF</span>
-                </div>
+          <div className="flex justify-between items-center" style={{padding: 'var(--spacing-xl) 0'}}>
+            <div className="flex items-center" style={{gap: 'var(--spacing-lg)'}}>
+              <div className="icon-container w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg mb-0">
+                <span className="text-white font-bold text-lg">PF</span>
               </div>
-              <div className="ml-4">
+              <div>
                 <h1 className="text-2xl font-bold text-white">PropFlo AI Dashboard</h1>
                 <p className="text-sm text-purple-300">AI-Powered Lead Management with Voice Calling</p>
               </div>
             </div>
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center" style={{gap: 'var(--spacing-md)'}}>
               <button
                 onClick={onStartVoiceCall}
-                className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center space-x-2"
+                className="btn-primary bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
               >
                 <span>📞</span>
                 <span>Voice Call</span>
               </button>
               <button
                 onClick={onStartQualification}
-                className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center space-x-2"
+                className="btn-primary"
               >
                 <span>💬</span>
                 <span>New Lead</span>
               </button>
               <button
                 onClick={signOut}
-                className="border border-purple-500/50 hover:border-purple-400 text-purple-300 hover:text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                className="btn-secondary"
               >
                 Sign Out
               </button>
