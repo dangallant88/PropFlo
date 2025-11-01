@@ -567,8 +567,8 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
                 </table>
                 {voiceCalls.length === 0 && (
                   <div className="text-center py-12">
-                    <div className="text-gray-400 text-lg mb-2">📞</div>
-                    <p className="text-gray-500">No voice calls yet. Start calling leads to see call history!</p>
+                    <div className="text-gray-500 text-lg mb-2">📞</div>
+                    <p className="text-gray-400">No voice calls yet. Start calling leads to see call history!</p>
                   </div>
                 )}
               </>
