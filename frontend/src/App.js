@@ -888,6 +888,12 @@ function App() {
           onBackToDashboard={handleBackToDashboard}
         />
       );
+    case 'voiceCall':
+      return (
+        <VoiceCallInterface 
+          onBack={handleBackToDashboard}
+        />
+      );
     default:
       return (
         <Dashboard 
