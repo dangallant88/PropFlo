@@ -19,16 +19,36 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
 
   const fetchDashboardData = async () => {
     try {
-      const [statsRes, leadsRes] = await Promise.all([
+      const [statsRes, leadsRes, callsRes] = await Promise.all([
         axios.get(`${API}/dashboard/stats`),
-        axios.get(`${API}/leads`)
+        axios.get(`${API}/leads`),
+        axios.get(`${API}/voice/calls`)
       ]);
       setStats(statsRes.data);
       setLeads(leadsRes.data);
+      setVoiceCalls(callsRes.data);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const makeVoiceCall = async (leadId, phoneNumber) => {
+    try {
+      const response = await axios.post(`${API}/voice/calls/outbound`, {
+        lead_id: leadId,
+        phone_number: phoneNumber,
+        from_number: "+14157774444" // Demo number
+      });
+      
+      if (response.data.success) {
+        alert(`Voice call initiated! Call ID: ${response.data.call_id}`);
+        fetchDashboardData(); // Refresh data
+      }
+    } catch (error) {
+      console.error('Error making voice call:', error);
+      alert('Failed to initiate voice call');
     }
   };
 
