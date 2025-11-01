@@ -6,10 +6,12 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 // Dashboard Component
-const Dashboard = ({ onStartQualification }) => {
+const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
   const [stats, setStats] = useState(null);
   const [leads, setLeads] = useState([]);
+  const [voiceCalls, setVoiceCalls] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('leads');
 
   useEffect(() => {
     fetchDashboardData();
