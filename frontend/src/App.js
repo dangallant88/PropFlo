@@ -525,39 +525,39 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
                   </thead>
                   <tbody className="divide-y divide-purple-500/20">
                     {voiceCalls.map((call) => {
-                      const lead = leads.find(l => l.id === call.lead_id);
+                      const lead = call.leads || leads.find(l => l.id === call.lead_id);
                       return (
-                        <tr key={call.id} className="hover:bg-gray-50">
+                        <tr key={call.id} className="hover:bg-slate-700/50 transition-colors">
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div>
-                              <div className="text-sm font-medium text-gray-900">{call.phone_number}</div>
-                              <div className="text-sm text-gray-500">ID: {call.id.substring(0, 8)}...</div>
+                              <div className="text-sm font-medium text-white">{call.phone_number}</div>
+                              <div className="text-sm text-gray-400">ID: {call.id.substring(0, 8)}...</div>
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-900">{lead?.name || 'Unknown'}</div>
+                            <div className="text-sm text-white">{lead?.name || 'Unknown'}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                              call.direction === 'outbound' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                              call.direction === 'outbound' ? 'bg-blue-900/30 text-blue-400 border-blue-500/50' : 'bg-green-900/30 text-green-400 border-green-500/50'
                             }`}>
                               {call.direction === 'outbound' ? '📤 Outbound' : '📥 Inbound'}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                              call.status === 'ended' ? 'bg-green-100 text-green-800' :
-                              call.status === 'connected' ? 'bg-yellow-100 text-yellow-800' :
-                              call.status === 'initiated' ? 'bg-blue-100 text-blue-800' :
-                              'bg-gray-100 text-gray-800'
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                              call.status === 'ended' ? 'bg-green-900/30 text-green-400 border-green-500/50' :
+                              call.status === 'connected' ? 'bg-yellow-900/30 text-yellow-400 border-yellow-500/50' :
+                              call.status === 'initiated' ? 'bg-blue-900/30 text-blue-400 border-blue-500/50' :
+                              'bg-slate-700 text-gray-300 border-slate-600'
                             }`}>
                               {call.status}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                             {call.duration_ms ? `${Math.round(call.duration_ms / 1000)}s` : '-'}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                             {new Date(call.created_at).toLocaleDateString()}
                           </td>
                         </tr>
