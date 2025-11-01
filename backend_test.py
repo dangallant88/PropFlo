@@ -743,8 +743,8 @@ async def test_edge_cases(session, results):
         results.log_fail("Edge Cases", str(e))
 
 async def run_all_tests():
-    """Run all backend tests"""
-    print(f"Starting Real Estate Lead Qualifier API Tests")
+    """Run all backend tests including Retell AI Voice Agent integration"""
+    print(f"Starting Real Estate Lead Qualifier API Tests with Voice Integration")
     print(f"Backend URL: {API_BASE}")
     print("="*60)
     
@@ -753,7 +753,7 @@ async def run_all_tests():
     # Create HTTP session with timeout
     timeout = aiohttp.ClientTimeout(total=30)
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        # Run tests in order (some depend on previous tests)
+        # Run basic tests first (some depend on previous tests)
         await test_api_health_check(session, results)
         await test_create_lead(session, results)
         await test_get_leads(session, results)
@@ -761,6 +761,22 @@ async def run_all_tests():
         await test_ai_chat_functionality(session, results)
         await test_chat_history(session, results)
         await test_lead_scoring(session, results)
+        
+        # Voice Agent Integration Tests
+        print("\n" + "="*60)
+        print("RETELL AI VOICE AGENT INTEGRATION TESTS")
+        print("="*60)
+        
+        await test_retell_client_initialization(session, results)
+        await test_voice_agent_creation(session, results)
+        await test_dashboard_stats_with_voice(session, results)
+        await test_outbound_call_initiation(session, results)
+        await test_voice_call_retrieval(session, results)
+        await test_individual_call_details(session, results)
+        await test_webhook_signature_verification(session, results)
+        await test_voice_call_edge_cases(session, results)
+        
+        # General edge cases
         await test_edge_cases(session, results)
     
     return results.summary()
