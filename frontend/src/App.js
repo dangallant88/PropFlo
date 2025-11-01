@@ -1010,11 +1010,19 @@ function AppContent() {
           onBack={handleBackToDashboard}
         />
       );
+    case 'aiChat':
+      return (
+        <AiChat 
+          lead={currentLead}
+          onBackToDashboard={handleBackToDashboard}
+        />
+      );
     default:
       return (
         <Dashboard 
           onStartQualification={handleStartQualification}
           onStartVoiceCall={handleStartVoiceCall}
+          onStartAiChat={handleStartAiChat}
         />
       );
   }
