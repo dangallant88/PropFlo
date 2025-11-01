@@ -303,100 +303,100 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-4 mb-8">
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
-                  <span className="text-gray-600 text-sm font-medium">📊</span>
+                <div className="w-8 h-8 bg-slate-700 rounded-full flex items-center justify-center">
+                  <span className="text-gray-300 text-sm font-medium">📊</span>
                 </div>
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Total Leads</p>
-                <p className="text-2xl font-semibold text-gray-900">{stats?.total_leads || 0}</p>
+                <p className="text-sm font-medium text-gray-400">Total Leads</p>
+                <p className="text-2xl font-semibold text-white">{stats?.total_leads || 0}</p>
               </div>
             </div>
           </div>
           
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
-                  <span className="text-red-600 text-sm font-medium">🔥</span>
+                <div className="w-8 h-8 bg-red-500/20 rounded-full flex items-center justify-center">
+                  <span className="text-red-400 text-sm font-medium">🔥</span>
                 </div>
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Hot Leads</p>
-                <p className="text-2xl font-semibold text-red-600">{stats?.hot_leads || 0}</p>
+                <p className="text-sm font-medium text-gray-400">Hot Leads</p>
+                <p className="text-2xl font-semibold text-red-400">{stats?.hot_leads || 0}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
-                  <span className="text-orange-600 text-sm font-medium">⚡</span>
+                <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center">
+                  <span className="text-orange-400 text-sm font-medium">⚡</span>
                 </div>
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Warm Leads</p>
-                <p className="text-2xl font-semibold text-orange-600">{stats?.warm_leads || 0}</p>
+                <p className="text-sm font-medium text-gray-400">Warm Leads</p>
+                <p className="text-2xl font-semibold text-orange-400">{stats?.warm_leads || 0}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                  <span className="text-blue-600 text-sm font-medium">❄️</span>
+                <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center">
+                  <span className="text-blue-400 text-sm font-medium">❄️</span>
                 </div>
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Cold Leads</p>
-                <p className="text-2xl font-semibold text-blue-600">{stats?.cold_leads || 0}</p>
+                <p className="text-sm font-medium text-gray-400">Cold Leads</p>
+                <p className="text-2xl font-semibold text-blue-400">{stats?.cold_leads || 0}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                  <span className="text-green-600 text-sm font-medium">📈</span>
+                <div className="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center">
+                  <span className="text-green-400 text-sm font-medium">📈</span>
                 </div>
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Avg Score</p>
-                <p className="text-2xl font-semibold text-green-600">{stats?.average_score || '0.0'}</p>
+                <p className="text-sm font-medium text-gray-400">Avg Score</p>
+                <p className="text-2xl font-semibold text-green-400">{stats?.average_score || '0.0'}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-                  <span className="text-purple-600 text-sm font-medium">📞</span>
+                <div className="w-8 h-8 bg-purple-500/20 rounded-full flex items-center justify-center">
+                  <span className="text-purple-400 text-sm font-medium">📞</span>
                 </div>
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Voice Calls</p>
-                <p className="text-2xl font-semibold text-purple-600">{stats?.total_voice_calls || 0}</p>
+                <p className="text-sm font-medium text-gray-400">Voice Calls</p>
+                <p className="text-2xl font-semibold text-purple-400">{stats?.total_voice_calls || 0}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
+          <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-xl p-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center">
-                  <span className="text-teal-600 text-sm font-medium">✅</span>
+                <div className="w-8 h-8 bg-teal-500/20 rounded-full flex items-center justify-center">
+                  <span className="text-teal-400 text-sm font-medium">✅</span>
                 </div>
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500">Completed</p>
-                <p className="text-2xl font-semibold text-teal-600">{stats?.completed_calls || 0}</p>
+                <p className="text-sm font-medium text-gray-400">Completed</p>
+                <p className="text-2xl font-semibold text-teal-400">{stats?.completed_calls || 0}</p>
               </div>
             </div>
           </div>
