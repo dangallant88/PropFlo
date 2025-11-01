@@ -397,7 +397,10 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall, onStartAiChat }) =>
   const [voiceCalls, setVoiceCalls] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('leads');
-  const { signOut } = useAuth();
+  
+  // Get auth context safely
+  const authContext = useAuth();
+  const signOut = authContext?.signOut || (() => {});
 
   useEffect(() => {
     fetchDashboardData();
