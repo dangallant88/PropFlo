@@ -56,14 +56,14 @@ const LandingPage = ({ onGetStarted }) => {
               Real estate lead qualifier for North America. 24/7 at your service with AI-powered voice calling and smart scoring.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+            <div className="flex flex-col sm:flex-row justify-center mb-16" style={{gap: 'var(--spacing-lg)'}}>
               <button
                 onClick={onGetStarted}
-                className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white px-8 py-4 rounded-lg font-medium text-lg transition-all duration-200 hover:scale-105"
+                className="btn-primary text-lg px-8 py-4"
               >
                 Let AI handle leads
               </button>
-              <button className="border border-purple-500/50 hover:border-purple-400 text-purple-300 hover:text-white px-8 py-4 rounded-lg font-medium text-lg transition-colors">
+              <button className="btn-secondary text-lg px-8 py-4">
                 Watch Demo
               </button>
             </div>
