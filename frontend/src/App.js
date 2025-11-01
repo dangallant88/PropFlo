@@ -1268,11 +1268,98 @@ function AppContent() {
 
 // Main App Component
 function App() {
+  const [showLanding, setShowLanding] = useState(true);
+  const [currentView, setCurrentView] = useState('dashboard');
+  const [currentLead, setCurrentLead] = useState(null);
+
+  const handleGetStarted = () => {
+    setShowLanding(false);
+  };
+
+  const handleStartQualification = () => {
+    setCurrentView('leadCapture');
+  };
+
+  const handleLeadCreated = (lead) => {
+    setCurrentLead(lead);
+    setCurrentView('dashboard');
+  };
+
+  const handleStartVoiceCall = () => {
+    alert('Voice calling feature integrated with Retell AI!');
+  };
+
+  const handleStartAiChat = (lead) => {
+    setCurrentLead(lead);
+    setCurrentView('aiChat');
+  };
+
+  const handleBackToDashboard = () => {
+    setCurrentView('dashboard');
+    setCurrentLead(null);
+  };
+
   return (
     <AuthProvider>
-      <AppContent />
+      <AppContent 
+        showLanding={showLanding}
+        currentView={currentView}
+        currentLead={currentLead}
+        onGetStarted={handleGetStarted}
+        onStartQualification={handleStartQualification}
+        onLeadCreated={handleLeadCreated}
+        onStartVoiceCall={handleStartVoiceCall}
+        onStartAiChat={handleStartAiChat}
+        onBackToDashboard={handleBackToDashboard}
+      />
     </AuthProvider>
   );
+}
+
+// App Content with Auth Wrapper
+function AppContent(props) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return props.showLanding ? (
+      <LandingPage onGetStarted={props.onGetStarted} />
+    ) : (
+      <AuthPage />
+    );
+  }
+
+  switch (props.currentView) {
+    case 'leadCapture':
+      return (
+        <LeadCapture 
+          onLeadCreated={props.onLeadCreated}
+          onBack={props.onBackToDashboard}
+        />
+      );
+    case 'aiChat':
+      return (
+        <AiChat 
+          lead={props.currentLead}
+          onBackToDashboard={props.onBackToDashboard}
+        />
+      );
+    default:
+      return (
+        <Dashboard 
+          onStartQualification={props.onStartQualification}
+          onStartVoiceCall={props.onStartVoiceCall}
+          onStartAiChat={props.onStartAiChat}
+        />
+      );
+  }
 }
 
 export default App;
