@@ -69,21 +69,21 @@ const LandingPage = ({ onGetStarted }) => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
-              <div className="text-center">
-                <div className="text-3xl font-bold text-white mb-2">24/7</div>
+            <div className="grid-cols-auto grid-cols-2 md:grid-cols-4 max-w-4xl mx-auto">
+              <div className="text-center" style={{padding: 'var(--spacing-lg)'}}>
+                <div className="text-3xl font-bold text-white" style={{marginBottom: 'var(--spacing-sm)'}}>24/7</div>
                 <div className="text-purple-300 text-sm">Always Active</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-white mb-2">4x Faster</div>
+              <div className="text-center" style={{padding: 'var(--spacing-lg)'}}>
+                <div className="text-3xl font-bold text-white" style={{marginBottom: 'var(--spacing-sm)'}}>4x Faster</div>
                 <div className="text-purple-300 text-sm">Response Time</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-white mb-2">+60%</div>
+              <div className="text-center" style={{padding: 'var(--spacing-lg)'}}>
+                <div className="text-3xl font-bold text-white" style={{marginBottom: 'var(--spacing-sm)'}}>+60%</div>
                 <div className="text-purple-300 text-sm">Conversion Rate</div>
               </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-white mb-2">AI-Powered</div>
+              <div className="text-center" style={{padding: 'var(--spacing-lg)'}}>
+                <div className="text-3xl font-bold text-white" style={{marginBottom: 'var(--spacing-sm)'}}>AI-Powered</div>
                 <div className="text-purple-300 text-sm">Smart Scoring</div>
               </div>
             </div>
