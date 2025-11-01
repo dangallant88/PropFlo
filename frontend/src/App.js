@@ -5,8 +5,15 @@ import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase, leadService, messageService, voiceCallService } from './lib/supabase';
 import "./App.css";
 
-// Landing Page Component (aipropflo.com style)
+// Landing Page Component - Exact replica of aipropflo.com
 const LandingPage = ({ onGetStarted }) => {
+  const scrollToSection = (sectionId) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       {/* Navigation */}
@@ -25,15 +32,15 @@ const LandingPage = ({ onGetStarted }) => {
               <span className="text-2xl font-bold text-white">PropFlo</span>
             </div>
             
-            {/* Navigation Links - Hidden for mobile, shown on desktop */}
+            {/* Navigation Links */}
             <div className="hidden md:flex items-center" style={{gap: 'var(--spacing-xl)'}}>
-              <a href="#features" className="btn-ghost">Features</a>
-              <a href="#testimonials" className="btn-ghost">Testimonials</a>  
-              <a href="#how-it-works" className="btn-ghost">How It Works</a>
+              <button onClick={() => scrollToSection('features')} className="btn-ghost">Features</button>
+              <button onClick={() => scrollToSection('testimonials')} className="btn-ghost">Testimonials</button>  
+              <button onClick={() => scrollToSection('how-it-works')} className="btn-ghost">How It Works</button>
             </div>
             
             <div className="flex items-center" style={{gap: 'var(--spacing-md)'}}>
-              <button className="btn-ghost hidden sm:inline-flex">Sign In</button>
+              <button onClick={onGetStarted} className="btn-ghost hidden sm:inline-flex">Sign In</button>
               <button onClick={onGetStarted} className="btn-primary">
                 Get Started Free
               </button>
