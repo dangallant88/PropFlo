@@ -493,12 +493,20 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <button
-                            onClick={() => makeVoiceCall(lead.id, lead.phone)}
-                            className="text-green-400 hover:text-green-300 text-sm font-medium transition-colors"
-                          >
-                            📞 Call
-                          </button>
+                          <div className="flex items-center" style={{gap: 'var(--spacing-sm)'}}>
+                            <button
+                              onClick={() => onStartAiChat(lead)}
+                              className="text-blue-400 hover:text-blue-300 text-sm font-medium transition-colors"
+                            >
+                              💬 Chat
+                            </button>
+                            <button
+                              onClick={() => makeVoiceCall(lead.id, lead.phone)}
+                              className="text-green-400 hover:text-green-300 text-sm font-medium transition-colors"
+                            >
+                              📞 Call
+                            </button>
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                           {new Date(lead.created_at).toLocaleDateString()}
