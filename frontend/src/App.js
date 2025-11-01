@@ -46,13 +46,13 @@ const LandingPage = ({ onGetStarted }) => {
       <div className="relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-32">
           <div className="text-center">
-            <div className="inline-flex items-center px-4 py-2 bg-purple-500/20 border border-purple-500/30 rounded-full mb-8">
-              <span className="text-purple-300 text-sm font-medium">AI-Powered • 24/7 Active • North America</span>
+            <div className="inline-flex items-center px-4 py-2 bg-blue-500/20 border border-blue-500/30 rounded-full mb-8">
+              <span className="text-blue-300 text-sm font-medium">AI-Powered • 24/7 Active • North America</span>
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 leading-tight">
               Qualify. Prioritise. 
-              <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent"> Close.</span>
+              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent"> Close.</span>
             </h1>
             
             <p className="text-xl text-gray-300 mb-12 max-w-3xl mx-auto">
