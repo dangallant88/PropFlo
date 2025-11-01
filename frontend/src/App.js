@@ -628,6 +628,7 @@ function App() {
       return (
         <Dashboard 
           onStartQualification={handleStartQualification}
+          onStartVoiceCall={handleStartVoiceCall}
         />
       );
   }
