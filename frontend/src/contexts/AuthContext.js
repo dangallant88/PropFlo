@@ -1,10 +1,28 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
-const AuthContext = createContext({})
+const AuthContext = createContext({
+  user: null,
+  loading: true,
+  signUp: () => {},
+  signIn: () => {},
+  signOut: () => {},
+  resetPassword: () => {}
+})
 
 export const useAuth = () => {
-  return useContext(AuthContext)
+  const context = useContext(AuthContext)
+  if (!context) {
+    return {
+      user: null,
+      loading: true,
+      signUp: () => {},
+      signIn: () => {},
+      signOut: () => {},
+      resetPassword: () => {}
+    }
+  }
+  return context
 }
 
 export function AuthProvider({ children }) {
