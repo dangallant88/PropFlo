@@ -63,7 +63,7 @@ const LandingPage = ({ onGetStarted }) => {
             </h1>
             
             <p className="text-xl text-gray-300 mb-12 max-w-3xl mx-auto">
-              Real estate lead qualifier for North America. 24/7 at your service with AI-powered voice calling and smart scoring.
+              Real estate lead qualifier for North America. 24/7 at your service
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center mb-16" style={{gap: 'var(--spacing-lg)'}}>
@@ -79,21 +79,21 @@ const LandingPage = ({ onGetStarted }) => {
             </div>
 
             {/* Stats */}
-            <div className="grid-cols-auto grid-cols-2 md:grid-cols-4 max-w-4xl mx-auto">
-              <div className="text-center" style={{padding: 'var(--spacing-lg)'}}>
-                <div className="text-3xl font-bold text-white" style={{marginBottom: 'var(--spacing-sm)'}}>24/7</div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white mb-2">24/7</div>
                 <div className="text-purple-300 text-sm">Always Active</div>
               </div>
-              <div className="text-center" style={{padding: 'var(--spacing-lg)'}}>
-                <div className="text-3xl font-bold text-white" style={{marginBottom: 'var(--spacing-sm)'}}>4x Faster</div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white mb-2">4x Faster</div>
                 <div className="text-purple-300 text-sm">Response Time</div>
               </div>
-              <div className="text-center" style={{padding: 'var(--spacing-lg)'}}>
-                <div className="text-3xl font-bold text-white" style={{marginBottom: 'var(--spacing-sm)'}}>+60%</div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white mb-2">+60%</div>
                 <div className="text-purple-300 text-sm">Conversion Rate</div>
               </div>
-              <div className="text-center" style={{padding: 'var(--spacing-lg)'}}>
-                <div className="text-3xl font-bold text-white" style={{marginBottom: 'var(--spacing-sm)'}}>AI-Powered</div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white mb-2">AI-Powered</div>
                 <div className="text-purple-300 text-sm">Smart Scoring</div>
               </div>
             </div>
@@ -107,36 +107,37 @@ const LandingPage = ({ onGetStarted }) => {
         </div>
       </div>
 
-      {/* Features Section */}
-      <div className="bg-slate-800/50 py-32">
+      {/* Key Benefits Section */}
+      <div id="features" className="bg-slate-800/50 py-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
+            <p className="text-blue-400 text-sm font-medium mb-4">Key Benefits</p>
             <h2 className="text-4xl font-bold text-white mb-4">Transform Your Lead Management</h2>
             <p className="text-xl text-gray-300">Stop chasing cold leads and start closing quality prospects with AI-powered qualification that works around the clock.</p>
           </div>
 
-          <div className="grid-cols-auto md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="card-base">
               <div className="icon-container bg-purple-500/20">
                 <span className="text-2xl">⏰</span>
               </div>
-              <h3 className="text-xl font-semibold text-white" style={{marginBottom: 'var(--spacing-lg)'}}>Never Miss a Lead</h3>
-              <p className="text-gray-400 leading-relaxed">Automated AI lead qualification works around the clock. Capture and qualify prospects even when you're sleeping.</p>
+              <h3 className="text-xl font-semibold text-white mb-4">Never Miss a Lead</h3>
+              <p className="text-gray-400 leading-relaxed">Automated AI lead qualification works around the clock. Capture and qualify prospects even when you're sleeping, on vacation, or with other clients.</p>
             </div>
 
             <div className="card-base">
               <div className="icon-container bg-blue-500/20">
                 <span className="text-2xl">⚡</span>
               </div>
-              <h3 className="text-xl font-semibold text-white" style={{marginBottom: 'var(--spacing-lg)'}}>Save Valuable Time</h3>
-              <p className="text-gray-400 leading-relaxed">Focus on high-potential clients while the app handles initial screening. Stop wasting hours on unqualified prospects.</p>
+              <h3 className="text-xl font-semibold text-white mb-4">Save Valuable Time</h3>
+              <p className="text-gray-400 leading-relaxed">Focus on high-potential clients while the app handles initial screening. Stop wasting hours on unqualified prospects and dead-end conversations.</p>
             </div>
 
             <div className="card-base">
               <div className="icon-container bg-green-500/20">
                 <span className="text-2xl">📈</span>
               </div>
-              <h3 className="text-xl font-semibold text-white" style={{marginBottom: 'var(--spacing-lg)'}}>Increase Conversion Rates</h3>
+              <h3 className="text-xl font-semibold text-white mb-4">Increase Conversion Rates</h3>
               <p className="text-gray-400 leading-relaxed">Reach qualified prospects instantly to close deals faster. Our AI prioritizes leads by buying intent and financial qualification.</p>
             </div>
 
@@ -144,8 +145,201 @@ const LandingPage = ({ onGetStarted }) => {
               <div className="icon-container bg-purple-500/20">
                 <span className="text-2xl">🤖</span>
               </div>
-              <h3 className="text-xl font-semibold text-white" style={{marginBottom: 'var(--spacing-lg)'}}>Work Smarter, Not Harder</h3>
-              <p className="text-gray-400 leading-relaxed">AI integrated with futuristic tech visuals for seamless workflow. Let artificial intelligence handle the heavy lifting.</p>
+              <h3 className="text-xl font-semibold text-white mb-4">Work Smarter, Not Harder</h3>
+              <p className="text-gray-400 leading-relaxed">AI integrated with futuristic tech visuals for seamless workflow. Let artificial intelligence handle the heavy lifting of lead analysis.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Advanced Features Section */}
+      <div className="py-32">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <p className="text-blue-400 text-sm font-medium mb-4">Advanced Features</p>
+            <h2 className="text-4xl font-bold text-white mb-4">Everything You Need to Qualify Leads Like a Pro</h2>
+            <p className="text-xl text-gray-300">Comprehensive AI-powered tools designed specifically for North American real estate professionals.</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="card-base">
+              <h3 className="text-xl font-semibold text-white mb-4">AI Lead Scoring</h3>
+              <p className="text-gray-400 leading-relaxed">Advanced machine learning analyzes lead behavior, demographics, and intent signals to score prospects from 1-100.</p>
+            </div>
+
+            <div className="card-base">
+              <h3 className="text-xl font-semibold text-white mb-4">Instant Lead Response</h3>
+              <p className="text-gray-400 leading-relaxed">Automatically engage new leads within 60 seconds through their preferred communication channel.</p>
+            </div>
+
+            <div className="card-base">
+              <h3 className="text-xl font-semibold text-white mb-4">Smart Qualification Bot</h3>
+              <p className="text-gray-400 leading-relaxed">AI-powered chatbot pre-qualifies leads 24/7 with intelligent conversation flows tailored for real estate.</p>
+            </div>
+
+            <div className="card-base">
+              <h3 className="text-xl font-semibold text-white mb-4">Market Intelligence</h3>
+              <p className="text-gray-400 leading-relaxed">Real-time market data integration helps qualify leads based on local property values and market conditions.</p>
+            </div>
+
+            <div className="card-base">
+              <h3 className="text-xl font-semibold text-white mb-4">Lead Prioritization</h3>
+              <p className="text-gray-400 leading-relaxed">Automatically sort and prioritize leads based on buying timeline, budget, and engagement level.</p>
+            </div>
+
+            <div className="card-base">
+              <h3 className="text-xl font-semibold text-white mb-4">Compliance Ready</h3>
+              <p className="text-gray-400 leading-relaxed">Built for North American real estate regulations with full PIPEDA and state privacy law compliance.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* How It Works Section */}
+      <div id="how-it-works" className="bg-slate-800/50 py-32">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <p className="text-blue-400 text-sm font-medium mb-4">How It Works</p>
+            <h2 className="text-4xl font-bold text-white mb-4">From Inquiry to Qualified Lead in Minutes</h2>
+            <p className="text-xl text-gray-300">Our AI-powered system transforms raw leads into qualified prospects through intelligent automation that never sleeps.</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <span className="text-white text-xl font-bold">01</span>
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-4">Lead Submits Inquiry</h3>
+              <p className="text-gray-400 mb-2">Potential buyer or seller submits inquiry via your website, chat, or social media channels.</p>
+              <p className="text-sm text-blue-400">AI instantly captures lead information from multiple touchpoints</p>
+            </div>
+
+            <div className="text-center">
+              <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <span className="text-white text-xl font-bold">02</span>
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-4">AI Analyzes & Scores</h3>
+              <p className="text-gray-400 mb-2">Our AI instantly analyzes lead quality based on 50+ data points and custom criteria you set.</p>
+              <p className="text-sm text-blue-400">Machine learning evaluates intent, timeline, budget, and behavior patterns</p>
+            </div>
+
+            <div className="text-center">
+              <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <span className="text-white text-xl font-bold">03</span>
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-4">Smart Prioritization</h3>
+              <p className="text-gray-400 mb-2">Leads are automatically prioritized and categorized with detailed insights and next-step recommendations.</p>
+              <p className="text-sm text-blue-400">Get actionable intelligence on buying timeline and qualification status</p>
+            </div>
+
+            <div className="text-center">
+              <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <span className="text-white text-xl font-bold">04</span>
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-4">Instant Follow-up</h3>
+              <p className="text-gray-400 mb-2">Connect with qualified prospects immediately through their preferred channel—anytime, day or night.</p>
+              <p className="text-sm text-blue-400">Automated responses maintain engagement while you're unavailable</p>
+            </div>
+          </div>
+
+          <div className="text-center mt-16">
+            <h3 className="text-2xl font-bold text-white mb-4">Ready to Transform Your Lead Qualification?</h3>
+            <p className="text-gray-300 mb-8">Join thousands of North American realtors who never miss a qualified lead again.</p>
+            <button onClick={onGetStarted} className="btn-primary text-lg px-8 py-4">
+              Start Free Trial
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Testimonials Section */}
+      <div id="testimonials" className="py-32">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <p className="text-blue-400 text-sm font-medium mb-4">Client Success Stories</p>
+            <h2 className="text-4xl font-bold text-white mb-4">Trusted by North America's Top Realtors</h2>
+            <p className="text-xl text-gray-300">See how AI-powered lead qualification is transforming real estate businesses across the continent.</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="card-base">
+              <p className="text-gray-300 text-lg mb-6 italic">"This AI system has completely transformed how I handle leads. I closed 3 deals last month from leads that came in at 2 AM while I was sleeping. The 24/7 qualification is a game-changer."</p>
+              <div className="flex items-center">
+                <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mr-4">
+                  <span className="text-white font-bold">SM</span>
+                </div>
+                <div>
+                  <div className="text-white font-semibold">Sarah Mitchell</div>
+                  <div className="text-gray-400 text-sm">Top Producer, Century 21 Toronto</div>
+                  <div className="text-blue-400 text-sm">40% increase in conversions</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="card-base">
+              <p className="text-gray-300 text-lg mb-6 italic">"I was skeptical about AI, but the lead scoring is incredibly accurate. I'm spending 60% less time on unqualified prospects and my commission doubled in 6 months."</p>
+              <div className="flex items-center">
+                <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mr-4">
+                  <span className="text-white font-bold">MR</span>
+                </div>
+                <div>
+                  <div className="text-white font-semibold">Marcus Rodriguez</div>
+                  <div className="text-gray-400 text-sm">Realtor, Keller Williams</div>
+                  <div className="text-blue-400 text-sm">60% time savings</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto mt-16">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-white mb-2">2,500+</div>
+              <div className="text-gray-400 text-sm">Active Realtors</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-white mb-2">500K+</div>
+              <div className="text-gray-400 text-sm">Leads Qualified</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-white mb-2">40%</div>
+              <div className="text-gray-400 text-sm">Avg. Conversion Increase</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-white mb-2">24/7</div>
+              <div className="text-gray-400 text-sm">Lead Qualification</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Final CTA Section */}
+      <div className="bg-slate-800/50 py-32">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-4xl font-bold text-white mb-4">Ready to Never Miss Another Qualified Lead?</h2>
+          <p className="text-xl text-gray-300 mb-8">Join thousands of North American realtors who are closing more deals with AI-powered lead qualification that works 24/7.</p>
+          
+          <div className="flex flex-col sm:flex-row justify-center gap-4 mb-16">
+            <button onClick={onGetStarted} className="btn-primary text-lg px-8 py-4">
+              Start Your Free Trial
+            </button>
+            <button className="btn-secondary text-lg px-8 py-4">
+              Schedule Demo Call
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div>
+              <div className="text-2xl font-bold text-white mb-2">14-Day Free Trial</div>
+              <div className="text-gray-400">No credit card required</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-white mb-2">Setup in Under 10 Minutes</div>
+              <div className="text-gray-400">Simple integration process</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-white mb-2">24/7 Expert Support</div>
+              <div className="text-gray-400">Real humans, real help</div>
             </div>
           </div>
         </div>
