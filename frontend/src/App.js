@@ -236,61 +236,69 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
 
   const getClassificationColor = (classification) => {
     switch (classification) {
-      case 'hot': return 'text-red-600 bg-red-50';
-      case 'warm': return 'text-orange-600 bg-orange-50';
-      case 'cold': return 'text-blue-600 bg-blue-50';
-      default: return 'text-gray-600 bg-gray-50';
+      case 'hot': return 'text-red-400 bg-red-900/30 border-red-500/50';
+      case 'warm': return 'text-orange-400 bg-orange-900/30 border-orange-500/50';
+      case 'cold': return 'text-blue-400 bg-blue-900/30 border-blue-500/50';
+      default: return 'text-gray-400 bg-gray-900/30 border-gray-500/50';
     }
   };
 
   const getScoreColor = (score) => {
-    if (score >= 8) return 'text-red-600';
-    if (score >= 5) return 'text-orange-600';
-    return 'text-blue-600';
+    if (score >= 8) return 'text-red-400';
+    if (score >= 5) return 'text-orange-400';
+    return 'text-blue-400';
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       {/* Header */}
-      <div className="bg-white shadow-sm">
+      <nav className="bg-slate-900/80 backdrop-blur-sm border-b border-purple-500/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">RL</span>
+                <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">PF</span>
                 </div>
               </div>
               <div className="ml-4">
-                <h1 className="text-2xl font-bold text-gray-900">Real Estate Lead Qualifier</h1>
-                <p className="text-sm text-gray-500">AI-Powered Lead Management with Voice Calling</p>
+                <h1 className="text-2xl font-bold text-white">PropFlo AI Dashboard</h1>
+                <p className="text-sm text-purple-300">AI-Powered Lead Management with Voice Calling</p>
               </div>
             </div>
-            <div className="flex space-x-3">
+            <div className="flex items-center space-x-3">
               <button
                 onClick={onStartVoiceCall}
-                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center"
+                className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center space-x-2"
               >
-                📞 Voice Call
+                <span>📞</span>
+                <span>Voice Call</span>
               </button>
               <button
                 onClick={onStartQualification}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center space-x-2"
               >
-                💬 New Lead
+                <span>💬</span>
+                <span>New Lead</span>
+              </button>
+              <button
+                onClick={signOut}
+                className="border border-purple-500/50 hover:border-purple-400 text-purple-300 hover:text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              >
+                Sign Out
               </button>
             </div>
           </div>
         </div>
-      </div>
+      </nav>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Stats Grid */}
