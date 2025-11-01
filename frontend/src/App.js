@@ -154,10 +154,15 @@ const AuthPage = () => {
       <div className="max-w-md w-full">
         <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-2xl p-8 shadow-2xl">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center mx-auto mb-4">
-              <span className="text-white font-bold text-2xl">PF</span>
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+              <svg width="32" height="32" viewBox="0 0 100 100" fill="none">
+                <path d="M20 75 L20 25 L50 25 Q70 25 70 45 Q70 55 50 55 L35 55 L35 75 Z M35 40 L35 45 L50 45 Q55 45 55 42.5 Q55 40 50 40 Z" fill="white"/>
+                <rect x="45" y="35" width="4" height="4" fill="currentColor" opacity="0.7"/>
+                <rect x="52" y="35" width="4" height="4" fill="currentColor" opacity="0.7"/>
+                <path d="M45 42 L56 42 L50.5 47 Z" fill="currentColor" opacity="0.5"/>
+              </svg>
             </div>
-            <h2 className="text-2xl font-bold text-white mb-2">Welcome to PropFlo AI</h2>
+            <h2 className="text-2xl font-bold text-white mb-2">Welcome to PropFlo</h2>
             <p className="text-gray-400">AI-Powered Real Estate Lead Management</p>
           </div>
 
