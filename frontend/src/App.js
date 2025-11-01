@@ -1188,7 +1188,10 @@ function AppContent() {
   const [showLanding, setShowLanding] = useState(true);
   const [currentView, setCurrentView] = useState('dashboard');
   const [currentLead, setCurrentLead] = useState(null);
-  const { user, loading } = useAuth();
+  
+  // Get auth context safely
+  const authContext = useAuth();
+  const { user, loading } = authContext || { user: null, loading: true };
 
   const handleGetStarted = () => {
     setShowLanding(false);
