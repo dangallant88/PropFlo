@@ -15,9 +15,12 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 export const leadService = {
   // Create a new lead
   async create(leadData) {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
     const { data, error } = await supabase
       .from('leads')
-      .insert([leadData])
+      .insert([{ ...leadData, user_id: user.id }])
       .select()
     
     if (error) throw error
@@ -26,9 +29,13 @@ export const leadService = {
 
   // Get all leads for current user
   async getAll() {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
     const { data, error } = await supabase
       .from('leads')
       .select('*')
+      .eq('user_id', user.id)
       .order('created_at', { ascending: false })
     
     if (error) throw error
@@ -37,10 +44,14 @@ export const leadService = {
 
   // Update lead
   async update(id, updates) {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
     const { data, error } = await supabase
       .from('leads')
       .update(updates)
       .eq('id', id)
+      .eq('user_id', user.id)
       .select()
     
     if (error) throw error
