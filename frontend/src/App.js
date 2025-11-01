@@ -599,6 +599,11 @@ function App() {
     setCurrentView('aiChat');
   };
 
+  const handleStartVoiceCall = () => {
+    // For now, just show an alert - this can be expanded to show a voice call interface
+    alert('Voice calling feature coming soon! This will integrate with Twilio for real-time voice calls.');
+  };
+
   const handleBackToDashboard = () => {
     setCurrentView('dashboard');
     setCurrentLead(null);
