@@ -7,13 +7,179 @@ import { supabase, leadService, messageService, voiceCallService } from './lib/s
 import { useAuth } from './contexts/AuthContext';
 import "./App.css";
 
-// Dashboard Component
+// Landing Page Component (aipropflo.com style)
+const LandingPage = ({ onGetStarted }) => {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      {/* Navigation */}
+      <nav className="relative z-50 bg-slate-900/80 backdrop-blur-sm border-b border-purple-500/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-lg">PF</span>
+              </div>
+              <span className="text-2xl font-bold text-white">PropFlo AI</span>
+            </div>
+            <button
+              onClick={onGetStarted}
+              className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105"
+            >
+              Get Started Free
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <div className="relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-32">
+          <div className="text-center">
+            <div className="inline-flex items-center px-4 py-2 bg-purple-500/20 border border-purple-500/30 rounded-full mb-8">
+              <span className="text-purple-300 text-sm font-medium">AI-Powered • 24/7 Active • North America</span>
+            </div>
+            
+            <h1 className="text-5xl md:text-7xl font-bold text-white mb-8 leading-tight">
+              Qualify. Prioritise. 
+              <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent"> Close.</span>
+            </h1>
+            
+            <p className="text-xl text-gray-300 mb-12 max-w-3xl mx-auto">
+              Real estate lead qualifier for North America. 24/7 at your service with AI-powered voice calling and smart scoring.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+              <button
+                onClick={onGetStarted}
+                className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white px-8 py-4 rounded-lg font-medium text-lg transition-all duration-200 hover:scale-105"
+              >
+                Let AI handle leads
+              </button>
+              <button className="border border-purple-500/50 hover:border-purple-400 text-purple-300 hover:text-white px-8 py-4 rounded-lg font-medium text-lg transition-colors">
+                Watch Demo
+              </button>
+            </div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white mb-2">24/7</div>
+                <div className="text-purple-300 text-sm">Always Active</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white mb-2">4x Faster</div>
+                <div className="text-purple-300 text-sm">Response Time</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white mb-2">+60%</div>
+                <div className="text-purple-300 text-sm">Conversion Rate</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-white mb-2">AI-Powered</div>
+                <div className="text-purple-300 text-sm">Smart Scoring</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Background decoration */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-500 rounded-full opacity-20 blur-3xl"></div>
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500 rounded-full opacity-20 blur-3xl"></div>
+        </div>
+      </div>
+
+      {/* Features Section */}
+      <div className="bg-slate-800/50 py-32">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-white mb-4">Transform Your Lead Management</h2>
+            <p className="text-xl text-gray-300">Stop chasing cold leads and start closing quality prospects with AI-powered qualification that works around the clock.</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="bg-slate-800/80 p-8 rounded-xl border border-purple-500/20">
+              <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-6">
+                <span className="text-2xl">⏰</span>
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-4">Never Miss a Lead</h3>
+              <p className="text-gray-400">Automated AI lead qualification works around the clock. Capture and qualify prospects even when you're sleeping.</p>
+            </div>
+
+            <div className="bg-slate-800/80 p-8 rounded-xl border border-purple-500/20">
+              <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center mb-6">
+                <span className="text-2xl">⚡</span>
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-4">Save Valuable Time</h3>
+              <p className="text-gray-400">Focus on high-potential clients while the app handles initial screening. Stop wasting hours on unqualified prospects.</p>
+            </div>
+
+            <div className="bg-slate-800/80 p-8 rounded-xl border border-purple-500/20">
+              <div className="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mb-6">
+                <span className="text-2xl">📈</span>
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-4">Increase Conversion Rates</h3>
+              <p className="text-gray-400">Reach qualified prospects instantly to close deals faster. Our AI prioritizes leads by buying intent and financial qualification.</p>
+            </div>
+
+            <div className="bg-slate-800/80 p-8 rounded-xl border border-purple-500/20">
+              <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-6">
+                <span className="text-2xl">🤖</span>
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-4">Work Smarter, Not Harder</h3>
+              <p className="text-gray-400">AI integrated with futuristic tech visuals for seamless workflow. Let artificial intelligence handle the heavy lifting.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Auth Component
+const AuthPage = () => {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4">
+      <div className="max-w-md w-full">
+        <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-2xl p-8 shadow-2xl">
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center mx-auto mb-4">
+              <span className="text-white font-bold text-2xl">PF</span>
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-2">Welcome to PropFlo AI</h2>
+            <p className="text-gray-400">AI-Powered Real Estate Lead Management</p>
+          </div>
+
+          <Auth
+            supabaseClient={supabase}
+            appearance={{
+              theme: ThemeSupa,
+              variables: {
+                default: {
+                  colors: {
+                    brand: '#8b5cf6',
+                    brandAccent: '#7c3aed',
+                  },
+                },
+              },
+            }}
+            theme="dark"
+            providers={[]}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Dashboard Component with aipropflo.com styling
 const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
   const [stats, setStats] = useState(null);
   const [leads, setLeads] = useState([]);
   const [voiceCalls, setVoiceCalls] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('leads');
+  const { signOut } = useAuth();
 
   useEffect(() => {
     fetchDashboardData();
@@ -21,14 +187,28 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
 
   const fetchDashboardData = async () => {
     try {
-      const [statsRes, leadsRes, callsRes] = await Promise.all([
-        axios.get(`${API}/dashboard/stats`),
-        axios.get(`${API}/leads`),
-        axios.get(`${API}/voice/calls`)
-      ]);
-      setStats(statsRes.data);
-      setLeads(leadsRes.data);
-      setVoiceCalls(callsRes.data);
+      const leadsData = await leadService.getAll();
+      const callsData = await voiceCallService.getAll();
+      
+      setLeads(leadsData);
+      setVoiceCalls(callsData);
+      
+      // Calculate stats
+      const hotLeads = leadsData.filter(lead => lead.classification === 'hot').length;
+      const warmLeads = leadsData.filter(lead => lead.classification === 'warm').length;
+      const coldLeads = leadsData.filter(lead => lead.classification === 'cold').length;
+      const avgScore = leadsData.reduce((sum, lead) => sum + (lead.score || 0), 0) / leadsData.length || 0;
+      const completedCalls = callsData.filter(call => call.status === 'ended').length;
+      
+      setStats({
+        total_leads: leadsData.length,
+        hot_leads: hotLeads,
+        warm_leads: warmLeads,
+        cold_leads: coldLeads,
+        average_score: Math.round(avgScore * 10) / 10,
+        total_voice_calls: callsData.length,
+        completed_calls: completedCalls
+      });
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
     } finally {
@@ -38,16 +218,16 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
 
   const makeVoiceCall = async (leadId, phoneNumber) => {
     try {
-      const response = await axios.post(`${API}/voice/calls/outbound`, {
+      const callData = {
         lead_id: leadId,
         phone_number: phoneNumber,
-        from_number: "+14157774444" // Demo number
-      });
+        direction: 'outbound',
+        status: 'initiated'
+      };
       
-      if (response.data.success) {
-        alert(`Voice call initiated! Call ID: ${response.data.call_id}`);
-        fetchDashboardData(); // Refresh data
-      }
+      await voiceCallService.create(callData);
+      alert('Voice call initiated successfully!');
+      fetchDashboardData(); // Refresh data
     } catch (error) {
       console.error('Error making voice call:', error);
       alert('Failed to initiate voice call');
