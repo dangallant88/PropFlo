@@ -34,6 +34,18 @@ api_router = APIRouter(prefix="/api")
 # AI Configuration
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 
+# Retell Configuration
+RETELL_API_KEY = os.environ.get('RETELL_API_KEY')
+WEBHOOK_SECRET = os.environ.get('WEBHOOK_SECRET', 'retell_webhook_secret_2024')
+
+# Initialize Retell client
+retell_client = None
+if RETELL_API_KEY:
+    retell_client = Retell(api_key=RETELL_API_KEY)
+    logging.info("Retell client initialized successfully")
+else:
+    logging.warning("Retell API key not found")
+
 # Lead Models
 class Lead(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
