@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase, leadService, messageService, voiceCallService } from './lib/supabase';
-import { useAuth } from './contexts/AuthContext';
 import "./App.css";
 
 // Landing Page Component (aipropflo.com style)
