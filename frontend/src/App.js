@@ -1040,10 +1040,185 @@ const VoiceCallInterface = ({ onBack }) => {
   );
 };
 
-// Main App Component
-function App() {
+// Lead Capture Component (updated styling)
+const LeadCapture = ({ onLeadCreated, onBack }) => {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    property_type: 'buying',
+    location: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const validateForm = () => {
+    const newErrors = {};
+    if (!formData.name.trim()) newErrors.name = 'Name is required';
+    if (!formData.email.trim()) newErrors.email = 'Email is required';
+    if (!formData.phone.trim()) newErrors.phone = 'Phone is required';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    setLoading(true);
+    try {
+      const leadData = {
+        ...formData,
+        status: 'new',
+        created_at: new Date().toISOString()
+      };
+      
+      const lead = await leadService.create(leadData);
+      onLeadCreated(lead);
+    } catch (error) {
+      console.error('Error creating lead:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="flex items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-md w-full space-y-8">
+          <div className="text-center">
+            <div className="mx-auto h-16 w-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+              <span className="text-white text-2xl font-bold">🏠</span>
+            </div>
+            <h2 className="mt-6 text-3xl font-extrabold text-white">
+              Let's Get Started!
+            </h2>
+            <p className="mt-2 text-sm text-gray-400">
+              Our AI assistant will help qualify your real estate needs
+            </p>
+          </div>
+          
+          <form className="mt-8 space-y-6 bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 p-8 rounded-xl" onSubmit={handleSubmit}>
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="name" className="block text-sm font-medium text-gray-300">
+                  Full Name *
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  className={`mt-1 appearance-none relative block w-full px-3 py-2 border bg-slate-700 text-white placeholder-gray-400 rounded-md focus:outline-none focus:ring-purple-500 focus:border-purple-500 ${
+                    errors.name ? 'border-red-500' : 'border-slate-600'
+                  }`}
+                  placeholder="Enter your full name"
+                />
+                {errors.name && <p className="text-red-400 text-xs mt-1">{errors.name}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-300">
+                  Email Address *
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                  className={`mt-1 appearance-none relative block w-full px-3 py-2 border bg-slate-700 text-white placeholder-gray-400 rounded-md focus:outline-none focus:ring-purple-500 focus:border-purple-500 ${
+                    errors.email ? 'border-red-500' : 'border-slate-600'
+                  }`}
+                  placeholder="Enter your email address"
+                />
+                {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="phone" className="block text-sm font-medium text-gray-300">
+                  Phone Number *
+                </label>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                  className={`mt-1 appearance-none relative block w-full px-3 py-2 border bg-slate-700 text-white placeholder-gray-400 rounded-md focus:outline-none focus:ring-purple-500 focus:border-purple-500 ${
+                    errors.phone ? 'border-red-500' : 'border-slate-600'
+                  }`}
+                  placeholder="Enter your phone number"
+                />
+                {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="property_type" className="block text-sm font-medium text-gray-300">
+                  I'm interested in *
+                </label>
+                <select
+                  id="property_type"
+                  name="property_type"
+                  value={formData.property_type}
+                  onChange={(e) => setFormData({...formData, property_type: e.target.value})}
+                  className="mt-1 block w-full px-3 py-2 border border-slate-600 bg-slate-700 text-white rounded-md focus:outline-none focus:ring-purple-500 focus:border-purple-500"
+                >
+                  <option value="buying">Buying a Property</option>
+                  <option value="selling">Selling a Property</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="location" className="block text-sm font-medium text-gray-300">
+                  Location (Optional)
+                </label>
+                <input
+                  id="location"
+                  name="location"
+                  type="text"
+                  value={formData.location}
+                  onChange={(e) => setFormData({...formData, location: e.target.value})}
+                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-slate-600 bg-slate-700 text-white placeholder-gray-400 rounded-md focus:outline-none focus:ring-purple-500 focus:border-purple-500"
+                  placeholder="e.g., Downtown Toronto"
+                />
+              </div>
+            </div>
+
+            <div className="flex space-x-3">
+              <button
+                type="button"
+                onClick={onBack}
+                className="flex-1 py-2 px-4 border border-slate-600 bg-slate-700 rounded-md text-sm font-medium text-gray-300 hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors"
+              >
+                Back to Dashboard
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex-1 py-2 px-4 border border-transparent rounded-md text-sm font-medium text-white bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50 transition-all"
+              >
+                {loading ? 'Creating...' : 'Start Qualification'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Main App with Authentication
+function AppContent() {
+  const [showLanding, setShowLanding] = useState(true);
   const [currentView, setCurrentView] = useState('dashboard');
   const [currentLead, setCurrentLead] = useState(null);
+  const { user, loading } = useAuth();
+
+  const handleGetStarted = () => {
+    setShowLanding(false);
+  };
 
   const handleStartQualification = () => {
     setCurrentView('leadCapture');
@@ -1051,11 +1226,12 @@ function App() {
 
   const handleLeadCreated = (lead) => {
     setCurrentLead(lead);
-    setCurrentView('aiChat');
+    setCurrentView('dashboard'); // Go back to dashboard after creating lead
   };
 
   const handleStartVoiceCall = () => {
-    setCurrentView('voiceCall');
+    // For now, just show an alert
+    alert('Voice calling feature coming soon! This will integrate with Retell AI for real-time voice calls.');
   };
 
   const handleBackToDashboard = () => {
@@ -1063,24 +1239,27 @@ function App() {
     setCurrentLead(null);
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return showLanding ? (
+      <LandingPage onGetStarted={handleGetStarted} />
+    ) : (
+      <AuthPage />
+    );
+  }
+
   switch (currentView) {
     case 'leadCapture':
       return (
         <LeadCapture 
           onLeadCreated={handleLeadCreated}
-          onBack={handleBackToDashboard}
-        />
-      );
-    case 'aiChat':
-      return (
-        <AiChat 
-          lead={currentLead}
-          onBackToDashboard={handleBackToDashboard}
-        />
-      );
-    case 'voiceCall':
-      return (
-        <VoiceCallInterface 
           onBack={handleBackToDashboard}
         />
       );
@@ -1092,6 +1271,16 @@ function App() {
         />
       );
   }
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <AppContent />
+      </Router>
+    </AuthProvider>
+  );
 }
 
 export default App;
