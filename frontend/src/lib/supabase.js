@@ -62,9 +62,12 @@ export const leadService = {
 export const messageService = {
   // Create a new message
   async create(messageData) {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
     const { data, error } = await supabase
       .from('messages')
-      .insert([messageData])
+      .insert([{ ...messageData, user_id: user.id }])
       .select()
     
     if (error) throw error
@@ -73,10 +76,14 @@ export const messageService = {
 
   // Get messages for a lead
   async getByLead(leadId) {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
     const { data, error } = await supabase
       .from('messages')
       .select('*')
       .eq('lead_id', leadId)
+      .eq('user_id', user.id)
       .order('created_at', { ascending: true })
     
     if (error) throw error
