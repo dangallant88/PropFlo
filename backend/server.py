@@ -479,15 +479,290 @@ async def get_dashboard_stats():
         avg_score_result = await db.leads.aggregate(avg_score_pipeline).to_list(1)
         avg_score = round(avg_score_result[0]['avg_score'], 1) if avg_score_result else 0
         
+        # Voice call statistics
+        total_calls = await db.voice_calls.count_documents({})
+        completed_calls = await db.voice_calls.count_documents({"status": "ended"})
+        
         return {
             "total_leads": total_leads,
             "hot_leads": hot_leads,
             "warm_leads": warm_leads,
             "cold_leads": cold_leads,
-            "average_score": avg_score
+            "average_score": avg_score,
+            "total_voice_calls": total_calls,
+            "completed_calls": completed_calls
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+# Voice Call Endpoints
+@api_router.post("/voice/agent/create")
+async def create_voice_agent():
+    """Create a new Retell voice agent"""
+    try:
+        agent_id = await create_retell_voice_agent()
+        return {"success": True, "agent_id": agent_id}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.post("/voice/calls/outbound")
+async def make_outbound_call(call_request: OutboundCallRequest):
+    """Make an outbound call to a lead"""
+    if not retell_client:
+        raise HTTPException(status_code=500, detail="Retell client not initialized")
+    
+    try:
+        # Get lead details
+        lead = await db.leads.find_one({"id": call_request.lead_id})
+        if not lead:
+            raise HTTPException(status_code=404, detail="Lead not found")
+        
+        # Create call record
+        voice_call = VoiceCall(
+            lead_id=call_request.lead_id,
+            phone_number=call_request.phone_number,
+            direction="outbound"
+        )
+        
+        # Save call record to database
+        call_dict = voice_call.dict()
+        call_dict['created_at'] = call_dict['created_at'].isoformat()
+        await db.voice_calls.insert_one(call_dict)
+        
+        # Get or create agent (you'll need to store the agent_id)
+        # For now, we'll create a new agent each time (in production, store and reuse)
+        agent_id = await create_retell_voice_agent()
+        
+        # Prepare dynamic variables for personalization
+        dynamic_variables = {
+            "lead_name": lead.get("name", "there"),
+            "property_type": lead.get("property_type", "property"),
+            "location": lead.get("location", "your area")
+        }
+        
+        # Make the call using Retell
+        call_response = retell_client.call.create_phone_call(
+            from_number=call_request.from_number or "+12345678901",  # Default number
+            to_number=call_request.phone_number,
+            override_agent_id=agent_id,
+            retell_llm_dynamic_variables=dynamic_variables
+        )
+        
+        # Update call record with Retell call ID
+        await db.voice_calls.update_one(
+            {"id": voice_call.id},
+            {"$set": {
+                "retell_call_id": call_response.call_id,
+                "status": "initiated"
+            }}
+        )
+        
+        return {
+            "success": True,
+            "call_id": voice_call.id,
+            "retell_call_id": call_response.call_id,
+            "status": "initiated"
+        }
+        
+    except Exception as e:
+        logging.error(f"Outbound call error: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.get("/voice/calls/{call_id}")
+async def get_call_details(call_id: str):
+    """Get details of a voice call"""
+    try:
+        call = await db.voice_calls.find_one({"id": call_id})
+        if not call:
+            raise HTTPException(status_code=404, detail="Call not found")
+        
+        # Convert ISO strings back to datetime objects
+        if isinstance(call.get('created_at'), str):
+            call['created_at'] = datetime.fromisoformat(call['created_at'])
+        if isinstance(call.get('ended_at'), str) and call.get('ended_at'):
+            call['ended_at'] = datetime.fromisoformat(call['ended_at'])
+            
+        return VoiceCall(**call)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.get("/voice/calls")
+async def get_voice_calls():
+    """Get all voice calls"""
+    try:
+        calls = await db.voice_calls.find().sort("created_at", -1).to_list(100)
+        
+        # Convert ISO strings back to datetime objects
+        for call in calls:
+            if isinstance(call.get('created_at'), str):
+                call['created_at'] = datetime.fromisoformat(call['created_at'])
+            if isinstance(call.get('ended_at'), str) and call.get('ended_at'):
+                call['ended_at'] = datetime.fromisoformat(call['ended_at'])
+        
+        return [VoiceCall(**call) for call in calls]
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+# Webhook Endpoints
+@api_router.post("/webhooks/retell")
+async def handle_retell_webhook(request: Request):
+    """Handle webhooks from Retell AI"""
+    try:
+        body = await request.body()
+        body_str = body.decode()
+        signature = request.headers.get("X-Retell-Signature", "")
+        
+        # Verify webhook signature
+        if not verify_webhook_signature(body_str, signature):
+            logging.warning("Invalid webhook signature")
+            return JSONResponse(status_code=401, content={"error": "Invalid signature"})
+        
+        # Parse webhook data
+        webhook_data = json.loads(body_str)
+        event = webhook_data.get("event")
+        call_data = webhook_data.get("call", {})
+        
+        retell_call_id = call_data.get("call_id")
+        
+        if event == "call_started":
+            await handle_call_started(retell_call_id, call_data)
+        elif event == "call_ended":
+            await handle_call_ended(retell_call_id, call_data)
+        elif event == "call_analyzed":
+            await handle_call_analyzed(retell_call_id, call_data)
+        
+        return JSONResponse(status_code=200, content={"status": "received"})
+        
+    except Exception as e:
+        logging.error(f"Webhook error: {e}")
+        return JSONResponse(status_code=500, content={"error": str(e)})
+
+async def handle_call_started(retell_call_id: str, call_data: Dict[str, Any]):
+    """Handle call started event"""
+    try:
+        await db.voice_calls.update_one(
+            {"retell_call_id": retell_call_id},
+            {"$set": {"status": "connected"}}
+        )
+        logging.info(f"Call started: {retell_call_id}")
+    except Exception as e:
+        logging.error(f"Error handling call_started: {e}")
+
+async def handle_call_ended(retell_call_id: str, call_data: Dict[str, Any]):
+    """Handle call ended event"""
+    try:
+        duration_ms = call_data.get("end_timestamp", 0) - call_data.get("start_timestamp", 0)
+        
+        update_data = {
+            "status": "ended",
+            "duration_ms": duration_ms,
+            "transcript": call_data.get("transcript", ""),
+            "recording_url": call_data.get("recording_url", ""),
+            "disconnection_reason": call_data.get("disconnection_reason", ""),
+            "ended_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.voice_calls.update_one(
+            {"retell_call_id": retell_call_id},
+            {"$set": update_data}
+        )
+        
+        # Get the lead ID and update lead with call information
+        voice_call = await db.voice_calls.find_one({"retell_call_id": retell_call_id})
+        if voice_call:
+            await process_call_for_lead_qualification(voice_call, call_data)
+        
+        logging.info(f"Call ended: {retell_call_id}, Duration: {duration_ms}ms")
+    except Exception as e:
+        logging.error(f"Error handling call_ended: {e}")
+
+async def handle_call_analyzed(retell_call_id: str, call_data: Dict[str, Any]):
+    """Handle call analyzed event"""
+    try:
+        call_analysis = call_data.get("call_analysis", {})
+        
+        await db.voice_calls.update_one(
+            {"retell_call_id": retell_call_id},
+            {"$set": {"call_analysis": call_analysis}}
+        )
+        
+        logging.info(f"Call analyzed: {retell_call_id}")
+    except Exception as e:
+        logging.error(f"Error handling call_analyzed: {e}")
+
+async def process_call_for_lead_qualification(voice_call: Dict[str, Any], call_data: Dict[str, Any]):
+    """Process completed call to update lead qualification"""
+    try:
+        transcript = call_data.get("transcript", "").lower()
+        lead_id = voice_call.get("lead_id")
+        
+        if not lead_id or not transcript:
+            return
+        
+        # Extract qualification data from transcript using simple keyword matching
+        # In production, you'd use more sophisticated NLP
+        qualification_updates = {}
+        
+        # Budget extraction
+        if "budget" in transcript or "price" in transcript or "$" in transcript:
+            if "500k" in transcript or "500,000" in transcript or "500000" in transcript:
+                qualification_updates["budget"] = "Around $500,000"
+            elif "400k" in transcript or "400,000" in transcript:
+                qualification_updates["budget"] = "Around $400,000"
+            elif "million" in transcript:
+                qualification_updates["budget"] = "Over $1 million"
+        
+        # Timeline extraction
+        if "asap" in transcript or "immediately" in transcript or "urgent" in transcript:
+            qualification_updates["timeline"] = "Immediately"
+        elif "month" in transcript:
+            qualification_updates["timeline"] = "Within a few months"
+        elif "year" in transcript:
+            qualification_updates["timeline"] = "Within a year"
+        
+        # Pre-approval extraction
+        if "pre-approved" in transcript or "pre approved" in transcript:
+            qualification_updates["pre_approved"] = True
+        elif "not approved" in transcript or "no approval" in transcript:
+            qualification_updates["pre_approved"] = False
+        
+        # Motivation extraction
+        if "moving" in transcript or "relocating" in transcript:
+            qualification_updates["motivation"] = "Relocation"
+        elif "marriage" in transcript or "married" in transcript or "wedding" in transcript:
+            qualification_updates["motivation"] = "Marriage/Family"
+        elif "investment" in transcript:
+            qualification_updates["motivation"] = "Investment"
+        elif "upgrade" in transcript or "bigger" in transcript:
+            qualification_updates["motivation"] = "Upgrade home"
+        
+        # Update lead if we extracted any data
+        if qualification_updates:
+            # Calculate new score
+            lead = await db.leads.find_one({"id": lead_id})
+            if lead:
+                current_lead_data = dict(lead)
+                current_lead_data.update(qualification_updates)
+                score, classification = calculate_lead_score(current_lead_data)
+                
+                qualification_updates.update({
+                    'score': score,
+                    'classification': classification,
+                    'status': 'qualified',
+                    'updated_at': datetime.now(timezone.utc).isoformat()
+                })
+                
+                await db.leads.update_one(
+                    {"id": lead_id},
+                    {"$set": qualification_updates}
+                )
+                
+                logging.info(f"Updated lead {lead_id} from voice call with score {score}")
+        
+    except Exception as e:
+        logging.error(f"Error processing call qualification: {e}")
 
 # Add root endpoint for health check
 @app.get("/")
