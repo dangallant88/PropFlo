@@ -105,37 +105,37 @@ const LandingPage = ({ onGetStarted }) => {
             <p className="text-xl text-gray-300">Stop chasing cold leads and start closing quality prospects with AI-powered qualification that works around the clock.</p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="bg-slate-800/80 p-8 rounded-xl border border-purple-500/20">
-              <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-6">
+          <div className="grid-cols-auto md:grid-cols-2 lg:grid-cols-4">
+            <div className="card-base">
+              <div className="icon-container bg-purple-500/20">
                 <span className="text-2xl">⏰</span>
               </div>
-              <h3 className="text-xl font-semibold text-white mb-4">Never Miss a Lead</h3>
-              <p className="text-gray-400">Automated AI lead qualification works around the clock. Capture and qualify prospects even when you're sleeping.</p>
+              <h3 className="text-xl font-semibold text-white" style={{marginBottom: 'var(--spacing-lg)'}}>Never Miss a Lead</h3>
+              <p className="text-gray-400 leading-relaxed">Automated AI lead qualification works around the clock. Capture and qualify prospects even when you're sleeping.</p>
             </div>
 
-            <div className="bg-slate-800/80 p-8 rounded-xl border border-purple-500/20">
-              <div className="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center mb-6">
+            <div className="card-base">
+              <div className="icon-container bg-blue-500/20">
                 <span className="text-2xl">⚡</span>
               </div>
-              <h3 className="text-xl font-semibold text-white mb-4">Save Valuable Time</h3>
-              <p className="text-gray-400">Focus on high-potential clients while the app handles initial screening. Stop wasting hours on unqualified prospects.</p>
+              <h3 className="text-xl font-semibold text-white" style={{marginBottom: 'var(--spacing-lg)'}}>Save Valuable Time</h3>
+              <p className="text-gray-400 leading-relaxed">Focus on high-potential clients while the app handles initial screening. Stop wasting hours on unqualified prospects.</p>
             </div>
 
-            <div className="bg-slate-800/80 p-8 rounded-xl border border-purple-500/20">
-              <div className="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mb-6">
+            <div className="card-base">
+              <div className="icon-container bg-green-500/20">
                 <span className="text-2xl">📈</span>
               </div>
-              <h3 className="text-xl font-semibold text-white mb-4">Increase Conversion Rates</h3>
-              <p className="text-gray-400">Reach qualified prospects instantly to close deals faster. Our AI prioritizes leads by buying intent and financial qualification.</p>
+              <h3 className="text-xl font-semibold text-white" style={{marginBottom: 'var(--spacing-lg)'}}>Increase Conversion Rates</h3>
+              <p className="text-gray-400 leading-relaxed">Reach qualified prospects instantly to close deals faster. Our AI prioritizes leads by buying intent and financial qualification.</p>
             </div>
 
-            <div className="bg-slate-800/80 p-8 rounded-xl border border-purple-500/20">
-              <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-6">
+            <div className="card-base">
+              <div className="icon-container bg-purple-500/20">
                 <span className="text-2xl">🤖</span>
               </div>
-              <h3 className="text-xl font-semibold text-white mb-4">Work Smarter, Not Harder</h3>
-              <p className="text-gray-400">AI integrated with futuristic tech visuals for seamless workflow. Let artificial intelligence handle the heavy lifting.</p>
+              <h3 className="text-xl font-semibold text-white" style={{marginBottom: 'var(--spacing-lg)'}}>Work Smarter, Not Harder</h3>
+              <p className="text-gray-400 leading-relaxed">AI integrated with futuristic tech visuals for seamless workflow. Let artificial intelligence handle the heavy lifting.</p>
             </div>
           </div>
         </div>
