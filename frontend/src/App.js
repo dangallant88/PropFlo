@@ -713,6 +713,143 @@ const AiChat = ({ lead, onBackToDashboard }) => {
   );
 };
 
+// Voice Call Interface Component
+const VoiceCallInterface = ({ onBack }) => {
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [selectedLead, setSelectedLead] = useState('');
+  const [leads, setLeads] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetchLeads();
+  }, []);
+
+  const fetchLeads = async () => {
+    try {
+      const response = await axios.get(`${API}/leads`);
+      setLeads(response.data);
+    } catch (error) {
+      console.error('Error fetching leads:', error);
+    }
+  };
+
+  const initiateVoiceCall = async () => {
+    if (!phoneNumber || !selectedLead) {
+      alert('Please select a lead and enter a phone number');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await axios.post(`${API}/voice/calls/outbound`, {
+        lead_id: selectedLead,
+        phone_number: phoneNumber,
+        from_number: "+14157774444" // Demo number
+      });
+
+      if (response.data.success) {
+        alert(`Voice call initiated successfully!\nCall ID: ${response.data.call_id}\nRetell Call ID: ${response.data.retell_call_id}`);
+        onBack(); // Go back to dashboard
+      }
+    } catch (error) {
+      console.error('Error initiating voice call:', error);
+      alert('Failed to initiate voice call: ' + (error.response?.data?.detail || error.message));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100">
+      <div className="flex items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-md w-full space-y-8">
+          <div className="text-center">
+            <div className="mx-auto h-16 w-16 bg-green-600 rounded-full flex items-center justify-center">
+              <span className="text-white text-2xl font-bold">📞</span>
+            </div>
+            <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
+              Voice Call Center
+            </h2>
+            <p className="mt-2 text-sm text-gray-600">
+              Initiate AI-powered voice calls with Retell integration
+            </p>
+          </div>
+          
+          <form className="mt-8 space-y-6 bg-white p-8 rounded-xl shadow-lg" onSubmit={(e) => { e.preventDefault(); initiateVoiceCall(); }}>
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="lead" className="block text-sm font-medium text-gray-700">
+                  Select Lead *
+                </label>
+                <select
+                  id="lead"
+                  name="lead"
+                  value={selectedLead}
+                  onChange={(e) => setSelectedLead(e.target.value)}
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500"
+                >
+                  <option value="">Select a lead to call...</option>
+                  {leads.map((lead) => (
+                    <option key={lead.id} value={lead.id}>
+                      {lead.name} - {lead.phone} ({lead.property_type})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+                  Phone Number *
+                </label>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500"
+                  placeholder="+1-555-123-4567"
+                />
+                <p className="mt-1 text-xs text-gray-500">
+                  Enter phone number in international format (e.g., +1-555-123-4567)
+                </p>
+              </div>
+
+              <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
+                <h4 className="text-sm font-medium text-blue-800 mb-2">📋 Call Process:</h4>
+                <ul className="text-xs text-blue-700 space-y-1">
+                  <li>• Sarah AI will call the selected lead</li>
+                  <li>• Real estate qualification questions will be asked</li>
+                  <li>• Call will be recorded and transcribed</li>
+                  <li>• Lead score will be updated automatically</li>
+                  <li>• View results in Voice Calls tab</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="flex space-x-3">
+              <button
+                type="button"
+                onClick={onBack}
+                className="flex-1 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+              >
+                Back to Dashboard
+              </button>
+              <button
+                type="submit"
+                disabled={loading || !phoneNumber || !selectedLead}
+                className="flex-1 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
+              >
+                {loading ? 'Calling...' : '📞 Start Voice Call'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // Main App Component
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
