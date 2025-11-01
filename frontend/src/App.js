@@ -585,7 +585,192 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
   );
 };
 
-// AI Chat component will be implemented with Supabase later
+// AI Chat Component with Supabase
+const AiChat = ({ lead, onBackToDashboard }) => {
+  const [messages, setMessages] = useState([]);
+  const [newMessage, setNewMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (lead) {
+      loadConversationHistory();
+    }
+  }, [lead]);
+
+  const loadConversationHistory = async () => {
+    try {
+      const messagesData = await messageService.getByLead(lead.id);
+      setMessages(messagesData);
+      
+      // If no messages, start with AI greeting
+      if (messagesData.length === 0) {
+        const greeting = `Hi ${lead.name}! I'm Sarah, your AI real estate assistant. I'm here to help qualify your ${lead.property_type} needs. What's motivating your ${lead.property_type === 'buying' ? 'home purchase' : 'property sale'} right now?`;
+        
+        const aiMessage = await messageService.create({
+          lead_id: lead.id,
+          sender: 'ai',
+          message: greeting
+        });
+        setMessages([aiMessage]);
+      }
+    } catch (error) {
+      console.error('Error loading conversation:', error);
+    }
+  };
+
+  const sendMessage = async () => {
+    if (!newMessage.trim() || loading) return;
+
+    setLoading(true);
+    const messageText = newMessage;
+    setNewMessage('');
+
+    try {
+      // Add user message
+      const userMessage = await messageService.create({
+        lead_id: lead.id,
+        sender: 'user',
+        message: messageText
+      });
+
+      setMessages(prev => [...prev, userMessage]);
+
+      // Simulate AI response (in production, this would call your AI service)
+      const aiResponses = [
+        "That's great! Can you tell me more about your budget range?",
+        "Interesting! What timeline are you working with?",
+        "Perfect! Are you pre-approved for financing?",
+        "Excellent! What location are you most interested in?",
+        "Thank you for sharing that. Based on your needs, I'd rate you as a qualified lead. An agent will contact you shortly!"
+      ];
+      
+      const aiResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+      
+      setTimeout(async () => {
+        const aiMessage = await messageService.create({
+          lead_id: lead.id,
+          sender: 'ai',
+          message: aiResponse
+        });
+        setMessages(prev => [...prev, aiMessage]);
+        
+        // Update lead score based on conversation
+        const updatedLead = await leadService.update(lead.id, {
+          score: Math.floor(Math.random() * 5) + 6, // Random score 6-10
+          classification: 'warm',
+          status: 'qualifying'
+        });
+        
+        setLoading(false);
+      }, 1500);
+
+    } catch (error) {
+      console.error('Error sending message:', error);
+      setLoading(false);
+    }
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      {/* Header */}
+      <nav className="bg-slate-900/80 backdrop-blur-sm border-b border-purple-500/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center" style={{padding: 'var(--spacing-xl) 0'}}>
+            <div className="flex items-center" style={{gap: 'var(--spacing-lg)'}}>
+              <button
+                onClick={onBackToDashboard}
+                className="btn-ghost mr-4"
+              >
+                ← Back to Dashboard
+              </button>
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center mb-0">
+                <span className="text-white text-lg">🤖</span>
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-white">AI Chat with {lead.name}</h1>
+                <p className="text-sm text-purple-300">{lead.property_type} • {lead.email}</p>
+              </div>
+            </div>
+            <div className="text-right">
+              {lead.score && (
+                <>
+                  <p className="text-xs text-gray-400">Lead Score</p>
+                  <p className={`text-lg font-bold ${
+                    lead.score >= 8 ? 'text-red-400' : 
+                    lead.score >= 5 ? 'text-orange-400' : 'text-blue-400'
+                  }`}>{lead.score}/10</p>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Chat Messages */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-xl overflow-hidden">
+          {/* Messages Container */}
+          <div className="h-96 overflow-y-auto p-6 space-y-4">
+            {messages.map((message) => (
+              <div key={message.id} className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-xs lg:max-w-md px-4 py-3 rounded-lg ${
+                  message.sender === 'user' 
+                    ? 'bg-blue-600 text-white' 
+                    : 'bg-slate-700 text-white border border-slate-600'
+                }`}>
+                  <p className="text-sm">{message.message}</p>
+                  <p className={`text-xs mt-1 opacity-70`}>
+                    {new Date(message.created_at).toLocaleTimeString()}
+                  </p>
+                </div>
+              </div>
+            ))}
+            {loading && (
+              <div className="flex justify-start">
+                <div className="bg-slate-700 text-white border border-slate-600 rounded-lg px-4 py-3">
+                  <div className="flex items-center space-x-1">
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Message Input */}
+          <div className="border-t border-purple-500/20 p-4">
+            <div className="flex" style={{gap: 'var(--spacing-md)'}}>
+              <textarea
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Type your message..."
+                rows="2"
+                className="flex-1 px-4 py-2 bg-slate-700 border border-slate-600 text-white placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                disabled={loading}
+              />
+              <button
+                onClick={sendMessage}
+                disabled={!newMessage.trim() || loading}
+                className="btn-primary px-6"
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 // Voice Call Interface will be implemented later
 
