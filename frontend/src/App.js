@@ -374,14 +374,15 @@ const AuthPage = () => {
               variables: {
                 default: {
                   colors: {
-                    brand: '#8b5cf6',
-                    brandAccent: '#7c3aed',
+                    brand: '#3b82f6',
+                    brandAccent: '#2563eb',
                   },
                 },
               },
             }}
             theme="dark"
-            providers={[]}
+            providers={['github']}
+            redirectTo={window.location.origin}
           />
         </div>
       </div>
