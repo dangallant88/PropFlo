@@ -403,26 +403,26 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
         </div>
 
         {/* Tabbed Interface for Leads and Voice Calls */}
-        <div className="bg-white shadow rounded-lg">
-          <div className="px-6 py-4 border-b border-gray-200">
+        <div className="bg-slate-800/80 backdrop-blur-sm border border-purple-500/20 rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-purple-500/20">
             <div className="flex justify-between items-center">
               <div className="flex space-x-8">
                 <button
                   onClick={() => setActiveTab('leads')}
-                  className={`pb-2 border-b-2 font-medium text-sm ${
+                  className={`pb-2 border-b-2 font-medium text-sm transition-colors ${
                     activeTab === 'leads' 
-                      ? 'border-blue-500 text-blue-600' 
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      ? 'border-purple-500 text-purple-300' 
+                      : 'border-transparent text-gray-400 hover:text-gray-300'
                   }`}
                 >
                   💬 Chat Leads ({leads.length})
                 </button>
                 <button
                   onClick={() => setActiveTab('calls')}
-                  className={`pb-2 border-b-2 font-medium text-sm ${
+                  className={`pb-2 border-b-2 font-medium text-sm transition-colors ${
                     activeTab === 'calls' 
-                      ? 'border-blue-500 text-blue-600' 
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      ? 'border-purple-500 text-purple-300' 
+                      : 'border-transparent text-gray-400 hover:text-gray-300'
                   }`}
                 >
                   📞 Voice Calls ({voiceCalls.length})
