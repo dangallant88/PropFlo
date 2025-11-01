@@ -94,9 +94,12 @@ export const messageService = {
 export const voiceCallService = {
   // Create a new voice call
   async create(callData) {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
     const { data, error } = await supabase
       .from('voice_calls')
-      .insert([callData])
+      .insert([{ ...callData, user_id: user.id }])
       .select()
     
     if (error) throw error
@@ -105,6 +108,9 @@ export const voiceCallService = {
 
   // Get all voice calls
   async getAll() {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
     const { data, error } = await supabase
       .from('voice_calls')
       .select(`
@@ -115,6 +121,7 @@ export const voiceCallService = {
           email
         )
       `)
+      .eq('user_id', user.id)
       .order('created_at', { ascending: false })
     
     if (error) throw error
@@ -123,10 +130,14 @@ export const voiceCallService = {
 
   // Update voice call
   async update(id, updates) {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Not authenticated')
+
     const { data, error } = await supabase
       .from('voice_calls')
       .update(updates)
       .eq('id', id)
+      .eq('user_id', user.id)
       .select()
     
     if (error) throw error
