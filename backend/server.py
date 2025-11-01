@@ -91,6 +91,31 @@ class QualificationUpdate(BaseModel):
     pre_approved: Optional[bool] = None
     location: Optional[str] = None
 
+# Voice Call Models
+class VoiceCall(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    lead_id: str
+    retell_call_id: Optional[str] = None
+    phone_number: str
+    direction: str  # "inbound" or "outbound"
+    status: str = Field(default="initiated")  # "initiated", "ringing", "connected", "ended"
+    duration_ms: Optional[int] = None
+    transcript: Optional[str] = None
+    recording_url: Optional[str] = None
+    call_analysis: Optional[Dict[str, Any]] = None
+    disconnection_reason: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    ended_at: Optional[datetime] = None
+
+class OutboundCallRequest(BaseModel):
+    lead_id: str
+    phone_number: str
+    from_number: Optional[str] = None
+
+class WebhookEvent(BaseModel):
+    event: str
+    call: Dict[str, Any]
+
 # Helper Functions
 def calculate_lead_score(lead_data: dict) -> tuple[int, str]:
     """Calculate lead score from 1-10 and classification"""
