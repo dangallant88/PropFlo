@@ -89,15 +89,23 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
               </div>
               <div className="ml-4">
                 <h1 className="text-2xl font-bold text-gray-900">Real Estate Lead Qualifier</h1>
-                <p className="text-sm text-gray-500">AI-Powered Lead Management Dashboard</p>
+                <p className="text-sm text-gray-500">AI-Powered Lead Management with Voice Calling</p>
               </div>
             </div>
-            <button
-              onClick={onStartQualification}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
-            >
-              + New Lead
-            </button>
+            <div className="flex space-x-3">
+              <button
+                onClick={onStartVoiceCall}
+                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center"
+              >
+                📞 Voice Call
+              </button>
+              <button
+                onClick={onStartQualification}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              >
+                💬 New Lead
+              </button>
+            </div>
           </div>
         </div>
       </div>
