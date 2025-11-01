@@ -14,10 +14,15 @@ const LandingPage = ({ onGetStarted }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center" style={{padding: 'var(--spacing-xl) 0'}}>
             <div className="flex items-center" style={{gap: 'var(--spacing-md)'}}>
-              <div className="icon-container w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg mb-0">
-                <span className="text-white font-bold text-lg">PF</span>
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center mb-0">
+                <svg width="24" height="24" viewBox="0 0 100 100" fill="none">
+                  <path d="M20 75 L20 25 L50 25 Q70 25 70 45 Q70 55 50 55 L35 55 L35 75 Z M35 40 L35 45 L50 45 Q55 45 55 42.5 Q55 40 50 40 Z" fill="white"/>
+                  <rect x="45" y="35" width="4" height="4" fill="currentColor" opacity="0.7"/>
+                  <rect x="52" y="35" width="4" height="4" fill="currentColor" opacity="0.7"/>
+                  <path d="M45 42 L56 42 L50.5 47 Z" fill="currentColor" opacity="0.5"/>
+                </svg>
               </div>
-              <span className="text-2xl font-bold text-white">PropFlo AI</span>
+              <span className="text-2xl font-bold text-white">PropFlo</span>
             </div>
             
             {/* Navigation Links - Hidden for mobile, shown on desktop */}
