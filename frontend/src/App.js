@@ -976,6 +976,11 @@ function AppContent() {
     alert('Voice calling feature coming soon! This will integrate with Retell AI for real-time voice calls.');
   };
 
+  const handleStartAiChat = (lead) => {
+    setCurrentLead(lead);
+    setCurrentView('aiChat');
+  };
+
   const handleBackToDashboard = () => {
     setCurrentView('dashboard');
     setCurrentLead(null);
