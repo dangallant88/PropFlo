@@ -189,7 +189,7 @@ const AuthPage = () => {
 };
 
 // Dashboard Component with aipropflo.com styling
-const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
+const Dashboard = ({ onStartQualification, onStartVoiceCall, onStartAiChat }) => {
   const [stats, setStats] = useState(null);
   const [leads, setLeads] = useState([]);
   const [voiceCalls, setVoiceCalls] = useState([]);
