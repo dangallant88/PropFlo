@@ -448,15 +448,15 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
                   </thead>
                   <tbody className="divide-y divide-purple-500/20">
                     {leads.map((lead) => (
-                      <tr key={lead.id} className="hover:bg-gray-50">
+                      <tr key={lead.id} className="hover:bg-slate-700/50 transition-colors">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div>
-                            <div className="text-sm font-medium text-gray-900">{lead.name}</div>
-                            <div className="text-sm text-gray-500">{lead.email}</div>
+                            <div className="text-sm font-medium text-white">{lead.name}</div>
+                            <div className="text-sm text-gray-400">{lead.email}</div>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-700 text-gray-300 border border-slate-600">
                             {lead.property_type}
                           </span>
                         </td>
@@ -466,23 +466,23 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
                               {lead.score}/10
                             </span>
                           ) : (
-                            <span className="text-sm text-gray-400">-</span>
+                            <span className="text-sm text-gray-500">-</span>
                           )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           {lead.classification ? (
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getClassificationColor(lead.classification)}`}>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getClassificationColor(lead.classification)}`}>
                               {lead.classification}
                             </span>
                           ) : (
-                            <span className="text-sm text-gray-400">Unqualified</span>
+                            <span className="text-sm text-gray-500">Unqualified</span>
                           )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            lead.status === 'new' ? 'bg-blue-100 text-blue-800' : 
-                            lead.status === 'qualifying' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-green-100 text-green-800'
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                            lead.status === 'new' ? 'bg-blue-900/30 text-blue-400 border-blue-500/50' : 
+                            lead.status === 'qualifying' ? 'bg-yellow-900/30 text-yellow-400 border-yellow-500/50' :
+                            'bg-green-900/30 text-green-400 border-green-500/50'
                           }`}>
                             {lead.status}
                           </span>
@@ -490,12 +490,12 @@ const Dashboard = ({ onStartQualification, onStartVoiceCall }) => {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <button
                             onClick={() => makeVoiceCall(lead.id, lead.phone)}
-                            className="text-green-600 hover:text-green-900 text-sm font-medium"
+                            className="text-green-400 hover:text-green-300 text-sm font-medium transition-colors"
                           >
                             📞 Call
                           </button>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                           {new Date(lead.created_at).toLocaleDateString()}
                         </td>
                       </tr>
