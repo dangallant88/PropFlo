@@ -365,6 +365,335 @@ async def test_lead_scoring(session, results):
     except Exception as e:
         results.log_fail("Lead Scoring", str(e))
 
+async def test_voice_agent_creation(session, results):
+    """Test Retell voice agent creation"""
+    try:
+        async with session.post(f"{API_BASE}/voice/agent/create") as response:
+            if response.status == 200:
+                data = await response.json()
+                
+                # Validate response structure
+                if 'success' not in data:
+                    results.log_fail("Voice Agent Creation", "Missing 'success' field")
+                    return
+                
+                if 'agent_id' not in data:
+                    results.log_fail("Voice Agent Creation", "Missing 'agent_id' field")
+                    return
+                
+                if not data['success']:
+                    results.log_fail("Voice Agent Creation", "Agent creation not successful")
+                    return
+                
+                if not data['agent_id'] or len(data['agent_id'].strip()) == 0:
+                    results.log_fail("Voice Agent Creation", "Empty agent_id returned")
+                    return
+                
+                # Store agent_id for other tests
+                results.test_data['agent_id'] = data['agent_id']
+                print(f"  Created Agent ID: {data['agent_id']}")
+                results.log_pass("Voice Agent Creation")
+                
+            else:
+                error_text = await response.text()
+                results.log_fail("Voice Agent Creation", f"Status {response.status}: {error_text}")
+                
+    except Exception as e:
+        results.log_fail("Voice Agent Creation", str(e))
+
+async def test_dashboard_stats_with_voice(session, results):
+    """Test dashboard statistics includes voice call metrics"""
+    try:
+        async with session.get(f"{API_BASE}/dashboard/stats") as response:
+            if response.status == 200:
+                data = await response.json()
+                
+                # Check for voice call fields
+                voice_fields = ['total_voice_calls', 'completed_calls']
+                missing_fields = [field for field in voice_fields if field not in data]
+                
+                if missing_fields:
+                    results.log_fail("Dashboard Stats with Voice", f"Missing voice fields: {missing_fields}")
+                    return
+                
+                # Validate data types
+                for field in voice_fields:
+                    if not isinstance(data[field], int):
+                        results.log_fail("Dashboard Stats with Voice", f"{field} should be integer")
+                        return
+                
+                print(f"  Total Voice Calls: {data['total_voice_calls']}")
+                print(f"  Completed Calls: {data['completed_calls']}")
+                results.log_pass("Dashboard Stats with Voice")
+                
+            else:
+                error_text = await response.text()
+                results.log_fail("Dashboard Stats with Voice", f"Status {response.status}: {error_text}")
+                
+    except Exception as e:
+        results.log_fail("Dashboard Stats with Voice", str(e))
+
+async def test_outbound_call_initiation(session, results):
+    """Test outbound call initiation with valid lead data"""
+    if 'lead_id' not in results.test_data:
+        results.log_fail("Outbound Call Initiation", "No lead_id available from previous tests")
+        return
+    
+    try:
+        lead_id = results.test_data['lead_id']
+        
+        call_data = {
+            "lead_id": lead_id,
+            "phone_number": "+1-555-0123",
+            "from_number": "+1-555-9999"
+        }
+        
+        async with session.post(f"{API_BASE}/voice/calls/outbound", json=call_data) as response:
+            if response.status == 200:
+                data = await response.json()
+                
+                # Validate response structure
+                required_fields = ['success', 'call_id', 'retell_call_id', 'status']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    results.log_fail("Outbound Call Initiation", f"Missing fields: {missing_fields}")
+                    return
+                
+                if not data['success']:
+                    results.log_fail("Outbound Call Initiation", "Call initiation not successful")
+                    return
+                
+                if data['status'] != 'initiated':
+                    results.log_fail("Outbound Call Initiation", f"Expected status 'initiated', got '{data['status']}'")
+                    return
+                
+                # Store call_id for other tests
+                results.test_data['call_id'] = data['call_id']
+                results.test_data['retell_call_id'] = data['retell_call_id']
+                
+                print(f"  Call ID: {data['call_id']}")
+                print(f"  Retell Call ID: {data['retell_call_id']}")
+                print(f"  Status: {data['status']}")
+                results.log_pass("Outbound Call Initiation")
+                
+            else:
+                error_text = await response.text()
+                results.log_fail("Outbound Call Initiation", f"Status {response.status}: {error_text}")
+                
+    except Exception as e:
+        results.log_fail("Outbound Call Initiation", str(e))
+
+async def test_voice_call_retrieval(session, results):
+    """Test retrieving voice call history"""
+    try:
+        async with session.get(f"{API_BASE}/voice/calls") as response:
+            if response.status == 200:
+                data = await response.json()
+                
+                if not isinstance(data, list):
+                    results.log_fail("Voice Call Retrieval", "Response should be a list")
+                    return
+                
+                # Should have at least the call we created
+                if len(data) == 0:
+                    results.log_fail("Voice Call Retrieval", "No voice calls returned")
+                    return
+                
+                # Validate call structure
+                call = data[0]
+                required_fields = ['id', 'lead_id', 'phone_number', 'direction', 'status', 'created_at']
+                missing_fields = [field for field in required_fields if field not in call]
+                
+                if missing_fields:
+                    results.log_fail("Voice Call Retrieval", f"Call missing fields: {missing_fields}")
+                    return
+                
+                # Validate direction
+                if call['direction'] not in ['inbound', 'outbound']:
+                    results.log_fail("Voice Call Retrieval", f"Invalid direction '{call['direction']}'")
+                    return
+                
+                print(f"  Retrieved {len(data)} voice calls")
+                print(f"  Latest call: {call['id']} ({call['direction']}, {call['status']})")
+                results.log_pass("Voice Call Retrieval")
+                
+            else:
+                error_text = await response.text()
+                results.log_fail("Voice Call Retrieval", f"Status {response.status}: {error_text}")
+                
+    except Exception as e:
+        results.log_fail("Voice Call Retrieval", str(e))
+
+async def test_individual_call_details(session, results):
+    """Test retrieving individual call details"""
+    if 'call_id' not in results.test_data:
+        results.log_fail("Individual Call Details", "No call_id available from previous tests")
+        return
+    
+    try:
+        call_id = results.test_data['call_id']
+        
+        async with session.get(f"{API_BASE}/voice/calls/{call_id}") as response:
+            if response.status == 200:
+                data = await response.json()
+                
+                # Validate call structure
+                required_fields = ['id', 'lead_id', 'phone_number', 'direction', 'status', 'created_at']
+                missing_fields = [field for field in required_fields if field not in data]
+                
+                if missing_fields:
+                    results.log_fail("Individual Call Details", f"Missing fields: {missing_fields}")
+                    return
+                
+                # Validate call ID matches
+                if data['id'] != call_id:
+                    results.log_fail("Individual Call Details", f"Call ID mismatch: expected {call_id}, got {data['id']}")
+                    return
+                
+                # Validate lead_id matches our test lead
+                if 'lead_id' in results.test_data and data['lead_id'] != results.test_data['lead_id']:
+                    results.log_fail("Individual Call Details", f"Lead ID mismatch")
+                    return
+                
+                print(f"  Call Details: {data['id']} - {data['direction']} call to {data['phone_number']}")
+                print(f"  Status: {data['status']}")
+                results.log_pass("Individual Call Details")
+                
+            else:
+                error_text = await response.text()
+                results.log_fail("Individual Call Details", f"Status {response.status}: {error_text}")
+                
+    except Exception as e:
+        results.log_fail("Individual Call Details", str(e))
+
+async def test_webhook_signature_verification(session, results):
+    """Test webhook signature verification function"""
+    try:
+        import hashlib
+        import hmac
+        
+        # Test data
+        webhook_secret = "retell_webhook_secret_2024"
+        test_body = '{"event": "call_started", "call": {"call_id": "test123"}}'
+        
+        # Generate correct signature
+        expected_signature = hmac.new(
+            webhook_secret.encode(),
+            test_body.encode(),
+            hashlib.sha256
+        ).hexdigest()
+        
+        correct_signature = f"sha256={expected_signature}"
+        
+        # Test webhook endpoint with correct signature
+        headers = {
+            'X-Retell-Signature': correct_signature,
+            'Content-Type': 'application/json'
+        }
+        
+        async with session.post(f"{API_BASE}/webhooks/retell", 
+                               data=test_body, 
+                               headers=headers) as response:
+            if response.status == 200:
+                data = await response.json()
+                if data.get('status') == 'received':
+                    results.log_pass("Webhook Signature Verification - Valid")
+                else:
+                    results.log_fail("Webhook Signature Verification - Valid", f"Unexpected response: {data}")
+            else:
+                results.log_fail("Webhook Signature Verification - Valid", f"Status {response.status}")
+        
+        # Test with invalid signature
+        invalid_headers = {
+            'X-Retell-Signature': 'sha256=invalid_signature',
+            'Content-Type': 'application/json'
+        }
+        
+        async with session.post(f"{API_BASE}/webhooks/retell", 
+                               data=test_body, 
+                               headers=invalid_headers) as response:
+            if response.status == 401:
+                results.log_pass("Webhook Signature Verification - Invalid")
+            else:
+                results.log_fail("Webhook Signature Verification - Invalid", f"Expected 401, got {response.status}")
+                
+    except Exception as e:
+        results.log_fail("Webhook Signature Verification", str(e))
+
+async def test_retell_client_initialization(session, results):
+    """Test that Retell client is properly initialized"""
+    try:
+        # We can test this indirectly by trying to create an agent
+        # If the client is not initialized, agent creation should fail
+        async with session.post(f"{API_BASE}/voice/agent/create") as response:
+            if response.status == 200:
+                data = await response.json()
+                if data.get('success') and data.get('agent_id'):
+                    results.log_pass("Retell Client Initialization")
+                else:
+                    results.log_fail("Retell Client Initialization", "Agent creation failed - client may not be initialized")
+            elif response.status == 500:
+                error_text = await response.text()
+                if "Retell client not initialized" in error_text:
+                    results.log_fail("Retell Client Initialization", "Retell client not initialized")
+                else:
+                    results.log_fail("Retell Client Initialization", f"Server error: {error_text}")
+            else:
+                error_text = await response.text()
+                results.log_fail("Retell Client Initialization", f"Unexpected status {response.status}: {error_text}")
+                
+    except Exception as e:
+        results.log_fail("Retell Client Initialization", str(e))
+
+async def test_voice_call_edge_cases(session, results):
+    """Test voice call edge cases and error handling"""
+    try:
+        # Test outbound call with non-existent lead
+        fake_lead_id = str(uuid.uuid4())
+        invalid_call_data = {
+            "lead_id": fake_lead_id,
+            "phone_number": "+1-555-0123"
+        }
+        
+        async with session.post(f"{API_BASE}/voice/calls/outbound", json=invalid_call_data) as response:
+            if response.status == 404:
+                results.log_pass("Voice Edge Cases - Non-existent Lead")
+            else:
+                results.log_fail("Voice Edge Cases - Non-existent Lead", f"Expected 404, got {response.status}")
+        
+        # Test getting call details for non-existent call
+        fake_call_id = str(uuid.uuid4())
+        async with session.get(f"{API_BASE}/voice/calls/{fake_call_id}") as response:
+            if response.status == 404:
+                results.log_pass("Voice Edge Cases - Non-existent Call")
+            else:
+                results.log_fail("Voice Edge Cases - Non-existent Call", f"Expected 404, got {response.status}")
+        
+        # Test outbound call with invalid phone number
+        if 'lead_id' in results.test_data:
+            invalid_phone_data = {
+                "lead_id": results.test_data['lead_id'],
+                "phone_number": "invalid-phone"
+            }
+            
+            async with session.post(f"{API_BASE}/voice/calls/outbound", json=invalid_phone_data) as response:
+                # Should either reject with 400 or handle gracefully
+                if response.status in [400, 422]:
+                    results.log_pass("Voice Edge Cases - Invalid Phone")
+                elif response.status == 200:
+                    # If accepted, it should still create a call record
+                    data = await response.json()
+                    if data.get('success'):
+                        results.log_pass("Voice Edge Cases - Invalid Phone (Accepted)")
+                    else:
+                        results.log_fail("Voice Edge Cases - Invalid Phone", "Call creation failed")
+                else:
+                    results.log_fail("Voice Edge Cases - Invalid Phone", f"Unexpected status {response.status}")
+                    
+    except Exception as e:
+        results.log_fail("Voice Edge Cases", str(e))
+
 async def test_edge_cases(session, results):
     """Test edge cases and error handling"""
     try:
