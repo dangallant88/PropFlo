@@ -822,12 +822,11 @@ function AppContent() {
   }
 }
 
+// Main App Component
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <AppContent />
-      </Router>
+      <AppContent />
     </AuthProvider>
   );
 }
