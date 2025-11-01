@@ -14,19 +14,27 @@ const LandingPage = ({ onGetStarted }) => {
       {/* Navigation */}
       <nav className="relative z-50 bg-slate-900/80 backdrop-blur-sm border-b border-purple-500/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+          <div className="flex justify-between items-center" style={{padding: 'var(--spacing-xl) 0'}}>
+            <div className="flex items-center" style={{gap: 'var(--spacing-md)'}}>
+              <div className="icon-container w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg mb-0">
                 <span className="text-white font-bold text-lg">PF</span>
               </div>
               <span className="text-2xl font-bold text-white">PropFlo AI</span>
             </div>
-            <button
-              onClick={onGetStarted}
-              className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105"
-            >
-              Get Started Free
-            </button>
+            
+            {/* Navigation Links - Hidden for mobile, shown on desktop */}
+            <div className="hidden md:flex items-center" style={{gap: 'var(--spacing-xl)'}}>
+              <a href="#features" className="btn-ghost">Features</a>
+              <a href="#testimonials" className="btn-ghost">Testimonials</a>  
+              <a href="#how-it-works" className="btn-ghost">How It Works</a>
+            </div>
+            
+            <div className="flex items-center" style={{gap: 'var(--spacing-md)'}}>
+              <button className="btn-ghost hidden sm:inline-flex">Sign In</button>
+              <button onClick={onGetStarted} className="btn-primary">
+                Get Started Free
+              </button>
+            </div>
           </div>
         </div>
       </nav>
