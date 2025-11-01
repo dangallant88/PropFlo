@@ -188,6 +188,72 @@ Once you have gathered the key information, politely indicate the conversation c
 """
     return base_prompt
 
+async def create_retell_voice_agent() -> str:
+    """Create a Retell AI voice agent for real estate qualification"""
+    if not retell_client:
+        raise HTTPException(status_code=500, detail="Retell client not initialized")
+    
+    try:
+        agent_response = retell_client.agent.create(
+            agent_name="Sarah - Real Estate Lead Qualifier",
+            voice_id="11labs-Adrian",
+            voice_model="eleven_turbo_v2_5",
+            language="en-US",
+            response_engine={
+                "type": "retell-llm",
+                "llm_id": "retell-default",
+                "begin_message": "Hi there! I'm Sarah from your real estate team. How can I help you with your property needs today?"
+            },
+            general_prompt="""You are Sarah, a professional and friendly real estate lead qualification assistant. Your goal is to qualify leads by gathering key information in a conversational manner.
+
+QUALIFICATION GOALS:
+1. Property Interest: Are they buying or selling?
+2. Budget/Price Range: What's their budget or expected selling price?
+3. Timeline: When do they want to buy/sell?
+4. Location: Where are they looking/selling?
+5. Motivation: What's driving their decision?
+6. Pre-approval: For buyers, are they pre-approved for financing?
+
+CONVERSATION STYLE:
+- Be warm, professional, and empathetic
+- Ask one question at a time
+- Build rapport and trust
+- Keep responses concise (1-2 sentences)
+- Acknowledge their responses before asking next question
+- Sound natural and conversational
+
+LEAD SCORING:
+- HIGH: Pre-approved buyers with clear timeline, motivated sellers ready to list
+- MEDIUM: Interested parties with some qualification details
+- LOW: Early browsers without specific plans
+
+Always end by saying you'll connect them with an agent and get their contact information.""",
+            webhook_url=f"{os.getenv('WEBHOOK_URL', 'https://yourdomain.ngrok.io')}/api/webhooks/retell",
+            webhook_timeout_ms=10000,
+            max_call_duration_ms=1800000,  # 30 minutes
+        )
+        
+        logging.info(f"Created Retell agent: {agent_response.agent_id}")
+        return agent_response.agent_id
+        
+    except Exception as e:
+        logging.error(f"Failed to create Retell agent: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to create voice agent: {str(e)}")
+
+def verify_webhook_signature(body: str, signature: str) -> bool:
+    """Verify webhook signature from Retell"""
+    try:
+        expected_signature = hmac.new(
+            WEBHOOK_SECRET.encode(),
+            body.encode(),
+            hashlib.sha256
+        ).hexdigest()
+        
+        return hmac.compare_digest(f"sha256={expected_signature}", signature)
+    except Exception as e:
+        logging.error(f"Webhook signature verification failed: {e}")
+        return False
+
 async def extract_qualification_data(conversation_history: List[dict]) -> QualificationUpdate:
     """Extract qualification data from conversation using AI"""
     try:
